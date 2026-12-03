@@ -9,6 +9,7 @@ import { Subscription } from 'rxjs';
 import { EventService } from '../../event.service';
 import { CalendarService } from '../../services/calendar.service';
 import { EventFormComponent } from '../event-form/event-form.component';
+import { RouterLink } from '@angular/router'
 
 @Component({
   selector: 'app-sidebar',
@@ -18,7 +19,8 @@ import { EventFormComponent } from '../event-form/event-form.component';
     MatSidenavModule,
     MatButtonModule,
     MatCheckboxModule,
-    MatDialogModule
+    MatDialogModule,
+    RouterLink
   ],
   templateUrl: './sidebar.component.html',
   styleUrls: ['./sidebar.component.scss']

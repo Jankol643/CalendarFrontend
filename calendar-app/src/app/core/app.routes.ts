@@ -7,6 +7,7 @@ import { HomeComponent } from '../features/home/home.component';
 import { LoginComponent } from '../features/login/login.component';
 import { RegistrationComponent } from '../features/registration/registration.component';
 import { UploadComponent } from '../features/upload/upload.component';
+import { TasksComponent } from '../tasks/tasks.component';
 
 export const routes: Routes = [
     { path: '', redirectTo: 'home', pathMatch: 'full' },
@@ -17,4 +18,5 @@ export const routes: Routes = [
     { path: 'event/:id/edit', component: CalendarItemEditComponent, canActivate: [AuthGuard] },
     { path: 'upload', component: UploadComponent, canActivate: [AuthGuard] },
     { path: 'verify-email', component: AuthVerifyEmailComponent },
+    { path: 'tasks', component: TasksComponent }
 ];
