@@ -1,13 +1,12 @@
-import { HttpClient, HttpHeaders, HttpErrorResponse, HttpEventType, HttpResponse, HttpContext } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpErrorResponse, HttpContext } from '@angular/common/http';
 import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import { Router } from '@angular/router';
 import { isPlatformBrowser } from '@angular/common';
-import { Buffer } from 'buffer';
-import { BehaviorSubject, Observable, throwError, of, from, Subject } from 'rxjs';
-import { catchError, finalize, retry, switchMap, tap, map, take, filter, shareReplay } from 'rxjs/operators';
+import { catchError, retry, tap, finalize, filter, take, map } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import { AuthCredentials, AuthResponseModel, UserModel } from '../../model/models';
 import { ErrorHandlerService } from '../../services/error-handler.service';
+import { BehaviorSubject, Observable, Subject, timer, throwError, of } from 'rxjs';
 
 export interface TokenStorage {
   getToken(): string | null;
@@ -15,36 +14,30 @@ export interface TokenStorage {
   clearToken(): void;
 }
 
-export class SessionTokenStorage implements TokenStorage {
+export class BrowserTokenStorage implements TokenStorage {
+  constructor(private readonly key: string, private useLocal: boolean = false) { }
+
+  setPersistence(rememberMe: boolean): void {
+    this.useLocal = rememberMe;
+  }
+
   getToken(): string | null {
-    return sessionStorage.getItem('auth_token');
+    return localStorage.getItem(this.key) ?? sessionStorage.getItem(this.key);
   }
 
   setToken(token: string): void {
-    sessionStorage.setItem('auth_token', token);
+    this.clearToken();
+    const storage = this.useLocal ? localStorage : sessionStorage;
+    storage.setItem(this.key, token);
   }
 
   clearToken(): void {
-    sessionStorage.removeItem('auth_token');
+    localStorage.removeItem(this.key);
+    sessionStorage.removeItem(this.key);
   }
 }
 
-export class LocalTokenStorage implements TokenStorage {
-  getToken(): string | null {
-    return localStorage.getItem('auth_token');
-  }
-
-  setToken(token: string): void {
-    localStorage.setItem('auth_token', token);
-  }
-
-  clearToken(): void {
-    localStorage.removeItem('auth_token');
-  }
-}
-
-// Define HttpLoggingContext token
-const HTTP_LOGGING_CONTEXT = new HttpContext();
+export const HTTP_LOGGING_CONTEXT = new HttpContext();
 
 export interface AuthState {
   isAuthenticated: boolean;
@@ -56,21 +49,17 @@ export interface AuthState {
 })
 export class AuthService {
   private readonly baseEndpoint = `${environment.apiUrl}/auth`;
-  private readonly MAX_RETRIES = 3;
   private readonly TOKEN_KEY = 'auth_token';
   private readonly TOKEN_REFRESH_THRESHOLD = 300; // 5 minutes in seconds
+  private readonly isBrowser: boolean;
+  private readonly tokenStorage: BrowserTokenStorage;
 
-  private tokenStorage: TokenStorage;
-  private refreshTokenInProgress = false;
-  private refreshTokenSubject = new BehaviorSubject<string | null>(null);
-
-  private isAuthenticatedSubject = new BehaviorSubject<boolean>(this.checkInitialAuthStatus());
-  public isAuthenticated$ = this.isAuthenticatedSubject.asObservable();
+  private isAuthenticatedSubject: BehaviorSubject<boolean>;
+  public isAuthenticated$: Observable<boolean>;
 
   private currentUserSubject = new BehaviorSubject<UserModel | null>(null);
   public currentUser$ = this.currentUserSubject.asObservable();
 
-  // Add the missing authStateChanged$ property
   private authStateChangedSubject = new Subject<AuthState>();
   public authStateChanged$ = this.authStateChangedSubject.asObservable();
 
@@ -78,22 +67,20 @@ export class AuthService {
     private http: HttpClient,
     private router: Router,
     private errorHandlerService: ErrorHandlerService,
-    @Inject(PLATFORM_ID) private platformId: Object
+    @Inject(PLATFORM_ID) platformId: Object
   ) {
-    this.tokenStorage = new SessionTokenStorage();
+    this.isBrowser = isPlatformBrowser(platformId);
+    this.tokenStorage = new BrowserTokenStorage(this.TOKEN_KEY);
+
+    const initialAuth = this.isBrowser ? this.isTokenValid() : false;
+    this.isAuthenticatedSubject = new BehaviorSubject<boolean>(initialAuth);
+    this.isAuthenticated$ = this.isAuthenticatedSubject.asObservable();
   }
 
-  private checkInitialAuthStatus(): boolean {
-    if (!isPlatformBrowser(this.platformId)) {
-      return false;
-    }
-    return this.isTokenValid();
-  }
-
-  private createHeaders(withAuth: boolean = false): HttpHeaders {
+  private createHeaders(withAuth = false): HttpHeaders {
     let headers = new HttpHeaders({
       'Content-Type': 'application/json',
-      'Accept': 'application/json'
+      'Accept': 'application/json',
     });
 
     if (withAuth) {
@@ -105,335 +92,197 @@ export class AuthService {
     return headers;
   }
 
+  /**
+   * Only retry transient network errors (status 0) or 5xx server errors—never 401/403/422.
+   */
+  private retryTransientErrors<T>() {
+    return retry<T>({
+      count: 2,
+      delay: (error: HttpErrorResponse, retryCount: number) => {
+        if (error.status === 0 || error.status >= 500) {
+          return timer(retryCount * 500);
+        }
+        return throwError(() => error);
+      },
+    });
+  }
+
   public register(user: AuthCredentials): Observable<AuthResponseModel> {
     if (!this.validateRegistrationData(user)) {
       return throwError(() => new Error('Invalid registration data'));
     }
 
-    return this.http.post<AuthResponseModel>(
-      `${this.baseEndpoint}/register`,
-      user,
-      { headers: this.createHeaders() }
-    ).pipe(
-      retry(this.MAX_RETRIES),
-      tap((response) => {
-        if (response?.isSuccess && response.authorisation?.token) {
-          this.handleSuccessfulAuth(response.authorisation.token);
-        }
-      }),
-      catchError((error: HttpErrorResponse) => this.handleAuthError(error))
-    );
+    return this.http
+      .post<AuthResponseModel>(`${this.baseEndpoint}/register`, user, {
+        headers: this.createHeaders(),
+      })
+      .pipe(
+        tap((response) => {
+          const token = response?.authorisation?.token;
+          if (response?.isSuccess && token) {
+            this.handleSuccessfulAuth(token);
+          }
+        }),
+        catchError((error: HttpErrorResponse) => this.handleAuthError(error))
+      );
   }
 
-  public login(credentials: AuthCredentials, rememberMe: boolean = false): Observable<AuthResponseModel> {
-    console.log('AuthService.login() called', {
-      email: credentials.email,
-      rememberMe,
-      timestamp: new Date().toISOString()
-    });
-
+  public login(credentials: AuthCredentials, rememberMe = false): Observable<AuthResponseModel> {
     if (!this.validateCredentials(credentials)) {
-      console.error('Invalid credentials format');
       return throwError(() => new Error('Invalid credentials'));
     }
 
-    if (rememberMe) {
-      this.tokenStorage = new LocalTokenStorage();
-    } else {
-      this.tokenStorage = new SessionTokenStorage();
-    }
+    this.tokenStorage.setPersistence(rememberMe);
 
-    console.log('Making HTTP POST to:', `${this.baseEndpoint}/login`);
-
-    return this.http.post<AuthResponseModel>(
-      `${this.baseEndpoint}/login`,
-      {
-        email: credentials.email,
-        password: credentials.password
-      },
-      {
-        headers: this.createHeaders(),
-        observe: 'events'
-      }
-    ).pipe(
-      tap(event => {
-        console.log('HTTP Event:', event.type, event);
-        if (event.type === HttpEventType.Sent) {
-          console.log('Request was sent to server');
-        }
-      }),
-      // Filter to get only the response event
-      filter(event => event.type === HttpEventType.Response),
-      // Extract the response body
-      map(event => (event as HttpResponse<AuthResponseModel>).body!),
-      retry(this.MAX_RETRIES),
-      tap((response: AuthResponseModel) => {
-        console.log('Login response received:', response);
-        const token = response?.authorisation?.token;
-        if (response?.isSuccess && token) {
-          console.log('Login successful, token received');
-          this.handleSuccessfulAuth(token);
-        } else {
-          console.error('Invalid response from server:', response);
-          throw new Error('Invalid response from server');
-        }
-      }),
-      catchError((error: HttpErrorResponse) => {
-        console.error('Login HTTP error:', {
-          status: error.status,
-          statusText: error.statusText,
-          error: error.error,
-          url: error.url,
-          headers: error.headers
-        });
-        return this.handleAuthError(error);
-      })
-    );
+    return this.http
+      .post<AuthResponseModel>(
+        `${this.baseEndpoint}/login`,
+        { email: credentials.email, password: credentials.password },
+        { headers: this.createHeaders() }
+      )
+      .pipe(
+        this.retryTransientErrors(),
+        tap((response) => {
+          const token = response?.authorisation?.token;
+          if (response?.isSuccess && token) {
+            this.handleSuccessfulAuth(token);
+          } else {
+            throw new Error('Invalid response from server');
+          }
+        }),
+        catchError((error: HttpErrorResponse) => this.handleAuthError(error))
+      );
   }
 
   public googleLogin(googleToken: string): Observable<AuthResponseModel> {
     if (!googleToken) {
-      return throwError(() => new Error('Invalid Google token'));
+      return throwError(() => new Error('Google Sign-In is not configured'));
     }
 
-    return this.http.post<AuthResponseModel>(
-      `${this.baseEndpoint}/google`,
-      { token: googleToken },
-      { headers: this.createHeaders() }
-    ).pipe(
-      tap((response) => {
-        if (response?.isSuccess && response.authorisation?.token) {
-          this.handleSuccessfulAuth(response.authorisation.token);
-        }
-      }),
-      catchError((error: HttpErrorResponse) => this.handleAuthError(error))
-    );
+    return this.http
+      .post<AuthResponseModel>(
+        `${this.baseEndpoint}/google`,
+        { token: googleToken },
+        { headers: this.createHeaders() }
+      )
+      .pipe(
+        tap((response) => {
+          const token = response?.authorisation?.token;
+          if (response?.isSuccess && token) {
+            this.handleSuccessfulAuth(token);
+          }
+        }),
+        catchError((error: HttpErrorResponse) => this.handleAuthError(error))
+      );
   }
 
   public sendVerificationEmail(): Observable<void> {
-    return this.http.post<void>(
-      `${this.baseEndpoint}/verification-notification`,
-      {},
-      { headers: this.createHeaders(true) }
-    ).pipe(
-      catchError((error: HttpErrorResponse) => this.handleAuthError(error))
-    );
+    return this.http
+      .post<void>(`${this.baseEndpoint}/verification-notification`, {}, {
+        headers: this.createHeaders(true),
+      })
+      .pipe(catchError((error: HttpErrorResponse) => this.handleAuthError(error)));
   }
 
   public logout(): Observable<void> {
-    // Create headers once for consistency
-    const headers = this.createHeaders(true);
+    const token = this.getToken();
 
-    return this.http.post<void>(
-      `${this.baseEndpoint}/logout`,
-      {},
-      {
-        headers,
-        // Add context for better error handling and logging
-        context: HTTP_LOGGING_CONTEXT
-      }
-    ).pipe(
-      // Clear auth data regardless of response success (fire-and-forget pattern)
-      finalize(() => {
-        this.clearAuthData();
-        // Emit logout event for other services/components
-        this.authStateChangedSubject.next({ isAuthenticated: false });
-      }),
+    // Clear local state immediately so interceptors never try to refresh a dying token
+    this.clearAuthState();
 
-      // Log successful logout for debugging
-      tap(() => {
-        console.debug('Logout successful');
-      }),
-
-      // Handle errors gracefully without breaking the observable chain
-      catchError((error: HttpErrorResponse) => {
-        // Differentiate between token expiration and server errors
-        if (error.status === 401 || error.status === 403) {
-          console.info('Token expired or invalid during logout - auth data cleared');
-        } else {
-          console.warn('Logout API call failed', {
-            status: error.status,
-            message: error.message
-          });
-        }
-
-        // Return empty observable to complete the stream gracefully
-        return of(undefined);
-      }),
-
-      // Ensure single emission and completion
-      take(1),
-
-      // Share the execution to prevent multiple calls
-      shareReplay({ bufferSize: 1, refCount: true })
-    );
-  }
-
-  public refreshToken(): Observable<AuthResponseModel> {
-    if (this.refreshTokenInProgress) {
-      return this.refreshTokenSubject.pipe(
-        take(1),
-        switchMap(token => {
-          if (token) {
-            return of({ isSuccess: true, authorisation: { token } } as AuthResponseModel);
-          }
-          return this.performTokenRefresh();
-        })
-      );
+    if (!token) {
+      return of(void 0);
     }
 
-    this.refreshTokenInProgress = true;
-    this.refreshTokenSubject.next(null);
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+      'Authorization': `Bearer ${token}`,
+    });
 
-    return this.performTokenRefresh().pipe(
-      tap(response => {
-        this.refreshTokenInProgress = false;
-        if (response?.isSuccess && response.authorisation?.token) {
-          this.refreshTokenSubject.next(response.authorisation.token);
-          this.saveToken(response.authorisation.token);
-        }
-      }),
-      catchError(error => {
-        this.refreshTokenInProgress = false;
-        this.refreshTokenSubject.next(null);
-        this.clearAuthData();
-        return throwError(() => error);
+    return this.http
+      .post<void>(`${this.baseEndpoint}/logout`, {}, {
+        headers,
+        context: HTTP_LOGGING_CONTEXT,
       })
-    );
+      .pipe(
+        catchError(() => of(void 0)) // Swallow backend logout errors since local state is already cleared
+      );
   }
 
-  private performTokenRefresh(): Observable<AuthResponseModel> {
-    return this.http.post<AuthResponseModel>(
-      `${this.baseEndpoint}/refresh`,
-      {},
-      { headers: this.createHeaders(true) }
-    ).pipe(
-      retry(1) // Only retry once for token refresh
-    );
-  }
 
   public getToken(): string | null {
-    if (!isPlatformBrowser(this.platformId)) {
-      return null;
-    }
-    return this.tokenStorage.getToken();
+    return this.isBrowser ? this.tokenStorage.getToken() : null;
   }
 
-  public saveToken(token: string): void {
-    if (isPlatformBrowser(this.platformId)) {
-      this.tokenStorage.setToken(token);
-      this.isAuthenticatedSubject.next(true);
-      this.authStateChangedSubject.next({ isAuthenticated: true });
-    }
-  }
+  public isTokenValid(): boolean {
+    const token = this.getToken();
+    if (!token) return false;
 
-  public clearAuthData(): void {
-    if (isPlatformBrowser(this.platformId)) {
-      // Clear token from whichever storage was being used
-      this.tokenStorage.clearToken();
+    const payload = this.decodeJwtPayload(token);
+    if (!payload?.exp) return false;
 
-      // Clear specific localStorage items used by your app
-      localStorage.removeItem('upload_id');
-      localStorage.removeItem('auth_token'); // In case LocalTokenStorage was used
-
-      // You might also want to clear other localStorage items
-      // that are specific to your application
-
-      this.isAuthenticatedSubject.next(false);
-      this.currentUserSubject.next(null);
-      this.authStateChangedSubject.next({ isAuthenticated: false, user: null });
-      this.router.navigate(['/login'], {
-        queryParams: { returnUrl: this.router.url }
-      });
-    }
+    const nowInSeconds = Math.floor(Date.now() / 1000);
+    return payload.exp > nowInSeconds;
   }
 
   public isLoggedIn(): boolean {
     return this.isTokenValid();
   }
 
-  public isTokenValid(): boolean {
-    return !this.isTokenExpired();
-  }
-
-  public isTokenExpired(): boolean {
+  public shouldRefreshToken(): boolean {
     const token = this.getToken();
-    if (!token) return true;
+    if (!token) return false;
 
+    const payload = this.decodeJwtPayload(token);
+    if (!payload?.exp) return false;
+
+    const nowInSeconds = Math.floor(Date.now() / 1000);
+    return payload.exp - nowInSeconds < this.TOKEN_REFRESH_THRESHOLD;
+  }
+
+  private decodeJwtPayload(token: string): { exp?: number; sub?: string } | null {
     try {
-      const payload = this.decodeToken(token);
-      const currentTime = Math.floor(Date.now() / 1000);
-
-      // Check if token has an expiration claim
-      if (!payload.exp) {
-        // If token doesn't have expiration, consider it as expired for security
-        return true;
-      }
-
-      return payload.exp <= currentTime;
+      const base64Url = token.split('.')[1];
+      if (!base64Url) return null;
+      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      return JSON.parse(atob(base64));
     } catch {
-      // If there's any error decoding the token, consider it expired
-      return true;
+      return null;
     }
-  }
-
-  public isTokenAboutToExpire(): boolean {
-    const token = this.getToken();
-    if (!token) return true;
-
-    try {
-      const payload = this.decodeToken(token);
-      const currentTime = Math.floor(Date.now() / 1000);
-      return payload.exp - currentTime < this.TOKEN_REFRESH_THRESHOLD;
-    } catch {
-      return true;
-    }
-  }
-
-  private decodeToken(token: string): any {
-    if (!token || token.split('.').length !== 3) {
-      throw new Error('Invalid token format');
-    }
-    const payload = token.split('.')[1];
-    const decoded = Buffer.from(payload, 'base64').toString('utf-8');
-    return JSON.parse(decoded);
-  }
-
-  public getUser(): Observable<UserModel> {
-    return this.http.get<UserModel>(
-      `${this.baseEndpoint}/me`,
-      { headers: this.createHeaders(true) }
-    ).pipe(
-      retry(this.MAX_RETRIES),
-      tap(user => {
-        this.currentUserSubject.next(user);
-        this.authStateChangedSubject.next({ isAuthenticated: true, user });
-      }),
-      catchError((error: HttpErrorResponse) => this.handleAuthError(error))
-    );
   }
 
   private handleSuccessfulAuth(token: string): void {
-    this.saveToken(token);
-    this.isAuthenticatedSubject.next(true);
-    this.authStateChangedSubject.next({ isAuthenticated: true });
-  }
-
-  private handleAuthError(error: HttpErrorResponse): Observable<any> {
-    if (error.status === 401 || error.status === 403) {
-      this.clearAuthData();
+    if (this.isBrowser) {
+      this.tokenStorage.setToken(token);
     }
-    return this.errorHandlerService.handleError(error);
+    this.isAuthenticatedSubject.next(true);
+    this.authStateChangedSubject.next({
+      isAuthenticated: true,
+      user: this.currentUserSubject.value,
+    });
   }
 
-  private validateRegistrationData(user: AuthCredentials): boolean {
-    // Implement proper validation logic
-    return !!user.email && !!user.password;
+  public clearAuthState(): void {
+    if (this.isBrowser) {
+      this.tokenStorage.clearToken();
+    }
+    this.currentUserSubject.next(null);
+    this.isAuthenticatedSubject.next(false);
+    this.authStateChangedSubject.next({ isAuthenticated: false, user: null });
   }
 
   private validateCredentials(credentials: AuthCredentials): boolean {
-    // Implement proper validation logic
-    return !!credentials.email && !!credentials.password;
+    return Boolean(credentials?.email?.includes('@') && credentials?.password?.length >= 6);
+  }
+
+  private validateRegistrationData(user: AuthCredentials): boolean {
+    return this.validateCredentials(user);
+  }
+
+  private handleAuthError(error: HttpErrorResponse): Observable<never> {
+    const message = error.error?.message || error.message || 'Authentication error';
+    return throwError(() => new Error(message));
   }
 
   // Helper method for HTTP interceptors to add token
@@ -452,9 +301,20 @@ export class AuthService {
 
     try {
       const payload = this.decodeToken(token);
-      return payload.roles || [];
+      return payload?.roles || [];
     } catch {
       return [];
+    }
+  }
+
+  public decodeToken(token: string): { exp?: number; sub?: string; roles?: string[]; [key: string]: unknown } | null {
+    try {
+      const base64Url = token.split('.')[1];
+      if (!base64Url) return null;
+      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      return JSON.parse(atob(base64));
+    } catch {
+      return null;
     }
   }
 
@@ -468,4 +328,68 @@ export class AuthService {
     const userRoles = this.getUserRoles();
     return roles.some(role => userRoles.includes(role));
   }
+
+  private refreshTokenInProgress = false;
+  private refreshTokenSubject = new BehaviorSubject<string | null>(null);
+
+  /**
+   * Returns true if no token exists or the JWT exp timestamp has passed.
+   */
+  public isTokenExpired(): boolean {
+    return !this.isTokenValid();
+  }
+
+  /**
+   * Alias for clearAuthState() used by AuthInterceptor.
+   */
+  public clearAuthData(): void {
+    this.clearAuthState();
+  }
+
+  /**
+   * Refreshes the JWT token while deduplicating concurrent 401 refresh requests.
+   */
+  public refreshToken(): Observable<AuthResponseModel> {
+    if (this.refreshTokenInProgress) {
+      return this.refreshTokenSubject.pipe(
+        filter((token): token is string => token !== null),
+        take(1),
+        map((token) => ({
+          isSuccess: true,
+          authorisation: {
+            token,
+            type: 'bearer',
+            expires_in: 3600,
+          },
+        } as AuthResponseModel))
+      );
+    }
+
+    this.refreshTokenInProgress = true;
+    this.refreshTokenSubject.next(null);
+
+    return this.http
+      .post<AuthResponseModel>(`${this.baseEndpoint}/refresh`, {}, {
+        headers: this.createHeaders(true),
+      })
+      .pipe(
+        tap((response) => {
+          const newToken = response?.authorisation?.token;
+          if (response?.isSuccess && newToken) {
+            this.handleSuccessfulAuth(newToken);
+            this.refreshTokenSubject.next(newToken);
+          } else {
+            this.clearAuthState();
+          }
+        }),
+        catchError((error: HttpErrorResponse) => {
+          this.clearAuthState();
+          return this.handleAuthError(error);
+        }),
+        finalize(() => {
+          this.refreshTokenInProgress = false;
+        })
+      );
+  }
+
 }
