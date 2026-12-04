@@ -1,6 +1,19 @@
-import { Component, EventEmitter, inject, OnInit, Output } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  inject,
+  OnInit,
+  Output,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import {
+  FormsModule,
+  ReactiveFormsModule,
+  FormBuilder,
+  FormGroup,
+  Validators,
+} from '@angular/forms';
 import { EventService } from '../../event.service';
 import { CalendarService } from '../../services/calendar.service';
 import { TimezoneService } from '../../services/timezone.service';
@@ -19,19 +32,29 @@ import { MatTimepickerModule } from '@angular/material/timepicker';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { DateTimeService } from '../../services/date-time.service';
 
-
 @Component({
   selector: 'app-event-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule,
-    MatFormFieldModule, MatInputModule, MatAutocompleteModule,
-    MatDatepickerModule, MatSelectModule, MatCheckboxModule,
-    MatDialogModule, MatButtonModule, MatTimepickerModule, MatProgressSpinnerModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    ReactiveFormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatAutocompleteModule,
+    MatDatepickerModule,
+    MatSelectModule,
+    MatCheckboxModule,
+    MatDialogModule,
+    MatButtonModule,
+    MatTimepickerModule,
+    MatProgressSpinnerModule,
+  ],
   templateUrl: './event-form.component.html',
-  styleUrls: ['./event-form.component.scss']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./event-form.component.scss'],
 })
 export class EventFormComponent implements OnInit {
-
   showEventForm: boolean = true;
   calendars: any[] = [];
   eventForm!: FormGroup;
@@ -45,8 +68,8 @@ export class EventFormComponent implements OnInit {
     private calendarService: CalendarService,
     private fb: FormBuilder,
     private timezoneService: TimezoneService,
-    private dateTimeService: DateTimeService
-  ) { }
+    private dateTimeService: DateTimeService,
+  ) {}
 
   ngOnInit(): void {
     this.eventForm = this.fb.group({
@@ -67,7 +90,7 @@ export class EventFormComponent implements OnInit {
 
     this.filteredTimezones = this.eventForm.get('timezone')!.valueChanges.pipe(
       startWith(''),
-      map((value) => this._filterTimezones(value || ''))
+      map((value) => this._filterTimezones(value || '')),
     );
   }
 
@@ -78,24 +101,30 @@ export class EventFormComponent implements OnInit {
       },
       error: (error) => {
         console.error('Error loading calendars:', error);
-      }
+      },
     });
   }
 
   private loadTimezones(): void {
-    this.timezoneService.getTimezones().subscribe((timezones: TimezoneModel[]) => {
-      this.timezones = timezones;
-      this.filteredTimezones = this.eventForm.get('timezone')!.valueChanges.pipe(
-        startWith(''),
-        map(value => this._filterTimezones(value || ''))
-      );
-    });
+    this.timezoneService
+      .getTimezones()
+      .subscribe((timezones: TimezoneModel[]) => {
+        this.timezones = timezones;
+        this.filteredTimezones = this.eventForm
+          .get('timezone')!
+          .valueChanges.pipe(
+            startWith(''),
+            map((value) => this._filterTimezones(value || '')),
+          );
+      });
   }
 
   private _filterTimezones(value: string): TimezoneModel[] {
     const filterValue = value.toLowerCase();
-    return this.timezones.filter(tz =>
-      tz.name.toLowerCase().includes(filterValue) || tz.utcOffset.toLowerCase().includes(filterValue)
+    return this.timezones.filter(
+      (tz) =>
+        tz.name.toLowerCase().includes(filterValue) ||
+        tz.utcOffset.toLowerCase().includes(filterValue),
     );
   }
 
@@ -121,8 +150,14 @@ export class EventFormComponent implements OnInit {
     const endDate = this.eventForm.value.endDate;
     const endTime = this.eventForm.value.endTime;
 
-    const formattedStartDate = this.dateTimeService.parseDateTime(startDate, startTime);
-    const formattedEndDate = this.dateTimeService.parseDateTime(endDate, endTime);
+    const formattedStartDate = this.dateTimeService.parseDateTime(
+      startDate,
+      startTime,
+    );
+    const formattedEndDate = this.dateTimeService.parseDateTime(
+      endDate,
+      endTime,
+    );
 
     console.log('Formatted start: ', formattedStartDate);
     console.log('Formatted end: ', formattedEndDate);
@@ -154,7 +189,7 @@ export class EventFormComponent implements OnInit {
       },
       complete: () => {
         this.loading = false; // Reset loading state
-      }
+      },
     });
   }
 }

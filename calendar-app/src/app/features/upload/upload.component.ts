@@ -1,5 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { Component, ViewChild, OnDestroy, OnInit } from '@angular/core';
+import {
+  Component,
+  ViewChild,
+  OnDestroy,
+  OnInit,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTabsModule } from '@angular/material/tabs';
@@ -24,10 +30,11 @@ import { NavbarComponent } from '../../shared/components/navbar/navbar.component
     ReactiveFormsModule,
     LineNumberedTextareaComponent,
     CSVInputComponent,
-    NavbarComponent
+    NavbarComponent,
   ],
   templateUrl: './upload.component.html',
-  styleUrls: ['./upload.component.scss']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./upload.component.scss'],
 })
 export class UploadComponent implements OnDestroy, OnInit {
   // Use FormControl for better reactive form handling
@@ -40,19 +47,19 @@ export class UploadComponent implements OnDestroy, OnInit {
   hasUploadId: boolean = false;
 
   @ViewChild(CSVInputComponent) csvInputComponent!: CSVInputComponent;
-  @ViewChild(LineNumberedTextareaComponent) textareaComponent!: LineNumberedTextareaComponent;
+  @ViewChild(LineNumberedTextareaComponent)
+  textareaComponent!: LineNumberedTextareaComponent;
 
   constructor(
     private scheduleService: ScheduleService,
     private router: Router,
-    private uploadService: UploadService
+    private uploadService: UploadService,
   ) {
     // Subscribe to changes in the toggle
-    this.adjustDateSubscription = this.adjustToCurrentDateControl.valueChanges.subscribe(
-      (value) => {
+    this.adjustDateSubscription =
+      this.adjustToCurrentDateControl.valueChanges.subscribe((value) => {
         this.onAdjustDateToggle(value);
-      }
-    );
+      });
   }
 
   ngOnInit(): void {
@@ -112,16 +119,19 @@ export class UploadComponent implements OnDestroy, OnInit {
   }
 
   startScheduling(): void {
-    this.scheduleService.startScheduling().pipe(
-      tap((response) => {
-        console.log('Scheduling completed:', response);
-        this.router.navigate(['/dashboard']);
-      }),
-      catchError((error) => {
-        console.error('Scheduling error:', error);
-        return throwError(() => error);
-      })
-    ).subscribe();
+    this.scheduleService
+      .startScheduling()
+      .pipe(
+        tap((response) => {
+          console.log('Scheduling completed:', response);
+          this.router.navigate(['/dashboard']);
+        }),
+        catchError((error) => {
+          console.error('Scheduling error:', error);
+          return throwError(() => error);
+        }),
+      )
+      .subscribe();
   }
 
   private onAdjustDateToggle(value: boolean | null): void {
