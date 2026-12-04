@@ -1,27 +1,33 @@
-import { CommonModule } from "@angular/common";
+import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, EventEmitter, Output, OnInit } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Output,
+  OnInit,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CalendarView } from 'angular-calendar';
-import { environment } from "../../../environments/environment";
+import { environment } from '../../../environments/environment';
 import { CalendarStateService } from '../../services/calendar-state.service';
-import { ErrorHandlerService } from "../../services/error-handler.service";
+import { ErrorHandlerService } from '../../services/error-handler.service';
 import { AuthService } from '../auth/auth.service';
-import { UserModel } from "../../model/models";
-import { retry, tap, catchError, throwError, finalize } from "rxjs";
-import { Router, RouterModule } from "@angular/router";
+import { UserModel } from '../../model/models';
+import { retry, tap, catchError, throwError, finalize } from 'rxjs';
+import { Router, RouterModule } from '@angular/router';
 import { MatToolbarModule } from '@angular/material/toolbar';
-import { MatIconModule } from "@angular/material/icon";
+import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatDividerModule } from '@angular/material/divider';
-import { MatSelectModule } from "@angular/material/select";
-
+import { MatSelectModule } from '@angular/material/select';
 
 @Component({
   selector: 'app-top-bar',
   templateUrl: './top-bar.component.html',
   styleUrls: ['./top-bar.component.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     CommonModule,
     FormsModule,
@@ -30,7 +36,7 @@ import { MatSelectModule } from "@angular/material/select";
     MatIconModule,
     MatMenuModule,
     MatDividerModule,
-    MatSelectModule
+    MatSelectModule,
   ],
 })
 export class TopBarComponent implements OnInit {
@@ -45,8 +51,8 @@ export class TopBarComponent implements OnInit {
     private router: Router,
     private calendarStateService: CalendarStateService,
     private errorHandlerService: ErrorHandlerService,
-    private http: HttpClient
-  ) { }
+    private http: HttpClient,
+  ) {}
 
   ngOnInit() {
     // Subscribe to the user observable
@@ -80,19 +86,22 @@ export class TopBarComponent implements OnInit {
     console.debug(this.baseEndpoint);
     console.time('Export Data');
 
-    this.http.get(`${this.baseEndpoint}/export`, { responseType: 'blob' }).pipe(
-      retry(3),
-      tap((response) => {
-        this.downloadFile(response);
-        console.log('Export request successful');
-      }),
-      catchError((error) => {
-        console.error('Export request failed:', error);
-        this.errorHandlerService.handleError(error);
-        return throwError(() => error);
-      }),
-      finalize(() => console.timeEnd('Export Data'))
-    ).subscribe();
+    this.http
+      .get(`${this.baseEndpoint}/export`, { responseType: 'blob' })
+      .pipe(
+        retry(3),
+        tap((response) => {
+          this.downloadFile(response);
+          console.log('Export request successful');
+        }),
+        catchError((error) => {
+          console.error('Export request failed:', error);
+          this.errorHandlerService.handleError(error);
+          return throwError(() => error);
+        }),
+        finalize(() => console.timeEnd('Export Data')),
+      )
+      .subscribe();
   }
 
   private downloadFile(blob: Blob) {

@@ -239,7 +239,7 @@
             background: $light-bg;
 
             &:hover {
-                background: darken($light-bg, 2%);
+                background: color.adjust($light-bg, $lightness: -2%);
             }
 
             .feature-icon {

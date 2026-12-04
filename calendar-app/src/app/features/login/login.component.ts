@@ -1,5 +1,16 @@
-import { Component, OnDestroy, OnInit, AfterViewInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import {
+  Component,
+  OnDestroy,
+  OnInit,
+  AfterViewInit,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+import {
+  FormBuilder,
+  FormGroup,
+  Validators,
+  ReactiveFormsModule,
+} from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
 import { CommonModule } from '@angular/common';
@@ -23,6 +34,7 @@ declare global {
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     ReactiveFormsModule,
     RouterModule,
@@ -33,8 +45,8 @@ declare global {
     MatProgressSpinnerModule,
     MatIconModule,
     MatCheckboxModule,
-    MatSnackBarModule
-  ]
+    MatSnackBarModule,
+  ],
 })
 export class LoginComponent implements OnInit, AfterViewInit, OnDestroy {
   loading = false;
@@ -51,12 +63,12 @@ export class LoginComponent implements OnInit, AfterViewInit, OnDestroy {
     private formBuilder: FormBuilder,
     private router: Router,
     private authService: AuthService,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
   ) {
     this.loginForm = this.formBuilder.group({
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required, Validators.minLength(6)]],
-      rememberMe: [false]
+      rememberMe: [false],
     });
   }
 
@@ -87,7 +99,9 @@ export class LoginComponent implements OnInit, AfterViewInit, OnDestroy {
     };
     script.onerror = () => {
       console.error('Failed to load Google Identity Services script');
-      this.showErrorMessage('Failed to load Google Sign-In. Please refresh the page.');
+      this.showErrorMessage(
+        'Failed to load Google Sign-In. Please refresh the page.',
+      );
     };
     document.head.appendChild(script);
   }
@@ -107,7 +121,7 @@ export class LoginComponent implements OnInit, AfterViewInit, OnDestroy {
         context: 'signin',
         ux_mode: 'popup', // Use popup instead of redirect for better UX
         login_uri: 'http://localhost:4200/auth/google/callback', // Update with your callback URL
-        itp_support: true
+        itp_support: true,
       });
 
       // Render the button
@@ -120,8 +134,8 @@ export class LoginComponent implements OnInit, AfterViewInit, OnDestroy {
           text: 'signin_with',
           shape: 'pill',
           logo_alignment: 'left',
-          width: 300
-        }
+          width: 300,
+        },
       );
 
       // Optional: Prompt for one-tap sign-in
@@ -131,7 +145,6 @@ export class LoginComponent implements OnInit, AfterViewInit, OnDestroy {
         // You can log or handle other notifications if desired
         console.log('Google prompt notification:', notification);
       });
-
     } catch (error) {
       console.error('Error initializing Google Sign-In:', error);
     }
@@ -144,14 +157,15 @@ export class LoginComponent implements OnInit, AfterViewInit, OnDestroy {
     console.log('Google Sign-In response received');
 
     // Send the Google credential to your backend
-    this.authService.googleLogin(response.credential)
+    this.authService
+      .googleLogin(response.credential)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (authResult) => {
           this.googleLoading = false;
           this.snackBar.open('Signed in with Google successfully!', 'Close', {
             duration: 3000,
-            panelClass: ['success-snackbar']
+            panelClass: ['success-snackbar'],
           });
 
           // Navigate to dashboard or home
@@ -162,16 +176,18 @@ export class LoginComponent implements OnInit, AfterViewInit, OnDestroy {
           console.error('Google login failed:', err);
 
           if (err.status === 401) {
-            this.errorMessage = 'Google authentication failed. Please try again.';
+            this.errorMessage =
+              'Google authentication failed. Please try again.';
           } else if (err.status === 0 || err.status >= 500) {
             this.errorMessage = 'Server error. Please try again later.';
           } else {
-            this.errorMessage = err.error?.message || 'Failed to sign in with Google.';
+            this.errorMessage =
+              err.error?.message || 'Failed to sign in with Google.';
           }
 
           // Reset Google Sign-In state
           window.google.accounts.id.disableAutoSelect();
-        }
+        },
       });
   }
 
@@ -180,7 +196,8 @@ export class LoginComponent implements OnInit, AfterViewInit, OnDestroy {
     if (typeof window.google !== 'undefined') {
       window.google.accounts.id.prompt();
     } else {
-      this.errorMessage = 'Google Sign-In is not available. Please refresh the page.';
+      this.errorMessage =
+        'Google Sign-In is not available. Please refresh the page.';
     }
   }
 
@@ -209,11 +226,12 @@ export class LoginComponent implements OnInit, AfterViewInit, OnDestroy {
     const credentials = {
       email: this.loginForm.value.email.trim(),
       password: this.loginForm.value.password,
-      rememberMe: this.loginForm.value.rememberMe
+      rememberMe: this.loginForm.value.rememberMe,
     };
     console.log(credentials);
 
-    this.authService.login(credentials)
+    this.authService
+      .login(credentials)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: () => {
@@ -233,9 +251,11 @@ export class LoginComponent implements OnInit, AfterViewInit, OnDestroy {
           } else if (err.status === 0 || err.status >= 500) {
             this.errorMessage = 'Server error. Please try again later.';
           } else {
-            this.errorMessage = err.error?.message || 'An unexpected error occurred. Please try again.';
+            this.errorMessage =
+              err.error?.message ||
+              'An unexpected error occurred. Please try again.';
           }
-        }
+        },
       });
   }
 
@@ -244,12 +264,12 @@ export class LoginComponent implements OnInit, AfterViewInit, OnDestroy {
     // Show snackbar notification
     this.snackBar.open(message, 'Close', {
       duration: 5000,
-      panelClass: ['error-snackbar']
+      panelClass: ['error-snackbar'],
     });
   }
 
   private markFormGroupTouched(formGroup: FormGroup): void {
-    Object.values(formGroup.controls).forEach(control => {
+    Object.values(formGroup.controls).forEach((control) => {
       control.markAsTouched();
       if (control instanceof FormGroup) {
         this.markFormGroupTouched(control);

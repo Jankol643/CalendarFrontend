@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { environment } from '../../../environments/environment';
@@ -11,7 +11,8 @@ import { UploadService } from '../../core/services/upload.service';
   standalone: true,
   imports: [CommonModule, MatProgressBarModule, MatIconModule],
   templateUrl: './csvinput.component.html',
-  styleUrls: ['./csvinput.component.scss']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./csvinput.component.scss'],
 })
 export class CSVInputComponent {
   @Input() uploadType: 'event' | 'task' = 'event';
@@ -23,10 +24,13 @@ export class CSVInputComponent {
   fileName: string | null = null;
   currentUploadId: string | null = null;
 
-  constructor(private uploadService: UploadService) { }
+  constructor(private uploadService: UploadService) {}
 
   get uploadProgress(): number | null {
-    if (this.currentUploadId && this.uploadProgressMap.has(this.currentUploadId)) {
+    if (
+      this.currentUploadId &&
+      this.uploadProgressMap.has(this.currentUploadId)
+    ) {
       return this.uploadProgressMap.get(this.currentUploadId) || 0;
     }
     return null;
@@ -40,12 +44,15 @@ export class CSVInputComponent {
       formData.append(`${uploadType}_input`, file);
 
       // Include the adjustToCurrentDate setting
-      formData.append('adjustToCurrentDate', this.adjustToCurrentDate.toString());
+      formData.append(
+        'adjustToCurrentDate',
+        this.adjustToCurrentDate.toString(),
+      );
 
       const uploadItem = this.uploadService.startUpload(
         formData,
         `${environment.apiUrl}/CSVInput`,
-        uploadType
+        uploadType,
       );
 
       this.currentUploadId = uploadItem.id;
@@ -53,11 +60,19 @@ export class CSVInputComponent {
     }
   }
 
-  uploadText(uploadType: 'event' | 'task', adjustToCurrentDate: boolean = false): void {
+  uploadText(
+    uploadType: 'event' | 'task',
+    adjustToCurrentDate: boolean = false,
+  ): void {
     // Use the passed parameter or fall back to component property
-    const adjustDate = adjustToCurrentDate !== undefined ? adjustToCurrentDate : this.adjustToCurrentDate;
+    const adjustDate =
+      adjustToCurrentDate !== undefined
+        ? adjustToCurrentDate
+        : this.adjustToCurrentDate;
 
-    const textarea = document.getElementById('textarea') as HTMLTextAreaElement | null;
+    const textarea = document.getElementById(
+      'textarea',
+    ) as HTMLTextAreaElement | null;
     const textContent = textarea?.value;
     if (textContent == null || textContent.trim() === '') {
       return;
@@ -66,14 +81,18 @@ export class CSVInputComponent {
     this.fileName = 'Text Input';
 
     const formData = new FormData();
-    formData.append(`${uploadType}_input`, new Blob([textContent], { type: 'text/plain' }), 'text_input.txt');
+    formData.append(
+      `${uploadType}_input`,
+      new Blob([textContent], { type: 'text/plain' }),
+      'text_input.txt',
+    );
     formData.append('adjustToCurrentDate', adjustDate.toString());
     console.log(formData);
 
     const uploadItem = this.uploadService.startUpload(
       formData,
       `${environment.apiUrl}/CSVInput`,
-      uploadType
+      uploadType,
     );
 
     this.currentUploadId = uploadItem.id;

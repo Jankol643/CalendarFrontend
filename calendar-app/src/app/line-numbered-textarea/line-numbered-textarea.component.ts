@@ -1,8 +1,15 @@
-import { AfterViewInit, Component, ElementRef, ViewChild } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 
 @Component({
   selector: 'app-line-numbered-textarea',
   styleUrls: ['./line-numbered-textarea.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './line-numbered-textarea.component.html',
 })
 export class LineNumberedTextareaComponent implements AfterViewInit {
@@ -18,7 +25,10 @@ export class LineNumberedTextareaComponent implements AfterViewInit {
      * @param lineNumbersEl - The HTMLElement that displays line numbers.
      * @param textareaEl - The textarea element.
      */
-    function syncFontStyles(lineNumbersEl: HTMLElement, textareaEl: HTMLTextAreaElement): void {
+    function syncFontStyles(
+      lineNumbersEl: HTMLElement,
+      textareaEl: HTMLTextAreaElement,
+    ): void {
       const styles = window.getComputedStyle(textareaEl);
       const fontProperties = [
         'fontFamily',
@@ -52,7 +62,7 @@ export class LineNumberedTextareaComponent implements AfterViewInit {
     function calculateNumberOfLines(
       text: string,
       ctx: CanvasRenderingContext2D,
-      textareaWidth: number
+      textareaWidth: number,
     ): number {
       const words = text.split(' ');
       let lineCount = 0;
@@ -88,7 +98,7 @@ export class LineNumberedTextareaComponent implements AfterViewInit {
     function generateLineNumberArray(
       lines: string[],
       ctx: CanvasRenderingContext2D,
-      textareaWidth: number
+      textareaWidth: number,
     ): (number | string)[] {
       const lineNumberArray: (number | string)[] = [];
       let lineNumber = 1;
@@ -113,7 +123,7 @@ export class LineNumberedTextareaComponent implements AfterViewInit {
      */
     function updateLineNumbers(
       textareaEl: HTMLTextAreaElement,
-      lineNumbersEl: HTMLElement
+      lineNumbersEl: HTMLElement,
     ): void {
       // Synchronize font styles
       syncFontStyles(lineNumbersEl, textareaEl);
@@ -134,11 +144,16 @@ export class LineNumberedTextareaComponent implements AfterViewInit {
       const paddingRight = parsePxValue(styles.paddingRight);
 
       const textareaRect = textareaEl.getBoundingClientRect();
-      const textareaInnerWidth = textareaRect.width - paddingLeft - paddingRight;
+      const textareaInnerWidth =
+        textareaRect.width - paddingLeft - paddingRight;
 
       // Generate line number array considering wrapped lines
       const lines = textareaEl.value.split('\n');
-      const lineNumberArray = generateLineNumberArray(lines, ctx, textareaInnerWidth);
+      const lineNumberArray = generateLineNumberArray(
+        lines,
+        ctx,
+        textareaInnerWidth,
+      );
 
       // Render line numbers
       lineNumbersEl.innerHTML = lineNumberArray
@@ -153,7 +168,7 @@ export class LineNumberedTextareaComponent implements AfterViewInit {
      */
     function syncScroll(
       textareaEl: HTMLElement,
-      lineNumbersEl: HTMLElement
+      lineNumbersEl: HTMLElement,
     ): void {
       textareaEl.addEventListener('scroll', () => {
         lineNumbersEl.scrollTop = textareaEl.scrollTop;
@@ -169,7 +184,7 @@ export class LineNumberedTextareaComponent implements AfterViewInit {
     function setupResizeObserver(
       textareaEl: HTMLElement,
       lineNumbersEl: HTMLElement,
-      updateFn: () => void
+      updateFn: () => void,
     ): ResizeObserver {
       const resizeObserver = new ResizeObserver(() => {
         lineNumbersEl.style.height = `${textareaEl.offsetHeight}px`;
@@ -188,7 +203,7 @@ export class LineNumberedTextareaComponent implements AfterViewInit {
     function initializeLineNumbering(
       textareaEl: HTMLTextAreaElement,
       lineNumbersEl: HTMLElement,
-      options?: { observeResize?: boolean }
+      options?: { observeResize?: boolean },
     ): { resizeObserver?: ResizeObserver } {
       // Synchronize font styles initially
       syncFontStyles(lineNumbersEl, textareaEl);

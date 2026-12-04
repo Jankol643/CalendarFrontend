@@ -1,5 +1,10 @@
 import { CommonModule } from '@angular/common';
-import { Component, HostListener, OnInit } from '@angular/core';
+import {
+  Component,
+  HostListener,
+  OnInit,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { CalendarComponent } from '../calendar/calendar.component';
 import { SidebarComponent } from '../sidebar/sidebar.component';
@@ -7,9 +12,16 @@ import { TopBarComponent } from '../top-bar/top-bar.component';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [TopBarComponent, SidebarComponent, CalendarComponent, MatSidenavModule, CommonModule],
+  imports: [
+    TopBarComponent,
+    SidebarComponent,
+    CalendarComponent,
+    MatSidenavModule,
+    CommonModule,
+  ],
   templateUrl: './dashboard.component.html',
-  styleUrls: ['./dashboard.component.scss']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./dashboard.component.scss'],
 })
 export class DashboardComponent implements OnInit {
   isSidebarOpen = true;
