@@ -1,0 +1,48 @@
+<div class="upload-container">
+  <input
+    #fileInput
+    type="file"
+    class="file-input hidden"
+    accept=".txt,.csv,text/plain,text/csv"
+    (change)="onFileSelected($event, uploadType())"
+  />
+
+  <div class="file-upload">
+    <span class="file-name" aria-live="polite">
+      {{ fileName() || 'No file uploaded yet.' }}
+    </span>
+
+    <button
+      type="button"
+      mat-mini-fab
+      color="primary"
+      [attr.aria-label]="'Select ' + uploadType() + ' file (.txt or .csv)'"
+      (click)="fileInput.click()"
+    >
+      <mat-icon aria-hidden="true">attach_file</mat-icon>
+    </button>
+  </div>
+
+  @if (uploadProgress(); as progress) {
+    <div class="progress-section">
+      <mat-progress-bar
+        mode="determinate"
+        [value]="progress"
+        [attr.aria-label]="uploadType() + ' upload progress'"
+        class="progress-bar"
+      />
+
+      @if (currentUploadId(); as id) {
+        <button
+          type="button"
+          mat-icon-button
+          color="warn"
+          [attr.aria-label]="'Cancel ' + uploadType() + ' upload'"
+          (click)="cancelUpload(id)"
+        >
+          <mat-icon aria-hidden="true">delete_forever</mat-icon>
+        </button>
+      }
+    </div>
+  }
+</div>

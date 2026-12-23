@@ -1,0 +1,33 @@
+﻿// EN 301 549 (WCAG 2.4.7): Klarer Fokus-Indikator für Tastaturnavigation
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid #0d6efd;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+// Skip-Link Styling (erscheint nur bei Tab-Fokus oben links)
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 1rem;
+  z-index: 1050;
+  background: #0d6efd;
+  color: #ffffff;
+  padding: 0.75rem 1.25rem;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 0 0 0.5rem 0.5rem;
+
+  &:focus {
+    top: 0;
+  }
+}
+
+// Aktiver Navigationspunkt visuell deutlich hervorheben (nicht nur über Farbe)
+.nav-link.active {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-thickness: 2px;
+}

@@ -1,0 +1,418 @@
+﻿@use "variables" as *;
+
+.home-container {
+    min-height: 100vh;
+}
+
+// Gemeinsames Grid-Layout der Startseite
+.cards-grid {
+    max-width: $breakpoint-xl;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: $spacing-2xl;
+
+    @media (max-width: $breakpoint-md) {
+        grid-template-columns: 1fr;
+    }
+}
+
+// Hero Section
+.hero-section {
+    background: $primary-gradient;
+    color: $white;
+    min-height: 85vh;
+    display: flex;
+    align-items: center;
+
+    .hero-content {
+        max-width: $breakpoint-xl;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: $spacing-5xl;
+        align-items: center;
+        padding: $spacing-6xl $spacing-md;
+
+        @media (max-width: $breakpoint-lg) {
+            grid-template-columns: 1fr;
+            text-align: center;
+            gap: $spacing-3xl;
+        }
+    }
+
+    .hero-title {
+        font-size: $font-size-5xl;
+        font-weight: 700;
+        line-height: 1.2;
+        margin-bottom: $spacing-xl;
+
+        @media (max-width: $breakpoint-lg) {
+            font-size: $font-size-4xl;
+        }
+
+        @media (max-width: $breakpoint-md) {
+            font-size: $font-size-3xl;
+        }
+    }
+
+    .hero-subtitle {
+        font-size: $font-size-xl;
+        color: #f8fafc;
+        margin-bottom: $spacing-3xl;
+        max-width: 520px;
+
+        @media (max-width: $breakpoint-lg) {
+            margin: 0 auto $spacing-3xl;
+        }
+
+        @media (max-width: $breakpoint-md) {
+            font-size: $font-size-lg;
+        }
+    }
+
+    .hero-buttons {
+        display: flex;
+        gap: $spacing-lg;
+        margin-bottom: $spacing-lg;
+        flex-wrap: wrap;
+
+        @media (max-width: $breakpoint-lg) {
+            justify-content: center;
+        }
+
+        @media (max-width: $breakpoint-md) {
+            flex-direction: column;
+        }
+    }
+
+    .trial-note {
+        font-size: $font-size-sm;
+        color: #f1f5f9;
+    }
+
+    .calendar-preview {
+        background: $white;
+        border-radius: $border-radius-lg;
+        padding: $spacing-xl;
+        box-shadow: $box-shadow-large;
+        color: $dark-gray;
+        text-align: left;
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: $spacing-xl;
+            font-weight: 700;
+        }
+
+        .calendar-actions {
+            display: flex;
+            gap: $spacing-sm;
+
+            .calendar-dot {
+                width: 12px;
+                height: 12px;
+                border-radius: 50%;
+
+                &.dot-green { background: #16a34a; }
+                &.dot-blue { background: #2563eb; }
+                &.dot-orange { background: #d97706; }
+            }
+        }
+
+        .calendar-grid {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: $spacing-md;
+        }
+
+        .time-slot {
+            padding: $spacing-md;
+            border-radius: $border-radius-sm;
+            transition: transform 0.2s ease;
+
+            &:hover {
+                transform: translateX(4px);
+
+                @media (prefers-reduced-motion: reduce) {
+                    transform: none;
+                }
+            }
+
+            &.meeting {
+                background: #eef2ff;
+                border-left: 4px solid $primary-color;
+
+                .slot-badge { color: $primary-dark; }
+            }
+
+            &.task {
+                background: #f0fdf4;
+                border-left: 4px solid #15803d;
+
+                .slot-badge { color: #166534; }
+            }
+
+            .slot-badge {
+                display: inline-block;
+                font-size: 0.75rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.04em;
+                margin-bottom: 2px;
+            }
+
+            .slot-title {
+                display: block;
+                font-weight: 600;
+            }
+
+            .slot-time {
+                display: block;
+                font-size: $font-size-xs;
+                color: $medium-gray;
+                margin-top: $spacing-xs;
+            }
+        }
+    }
+}
+
+// Section Backgrounds
+.benefits-section,
+.pricing-preview-section {
+    background: $light-bg;
+}
+
+.features-section,
+.testimonials-section {
+    background: $white;
+}
+
+// Karten-Inhalte (Nutzen, Funktionen, Bewertungen)
+.info-card {
+    padding: $spacing-2xl;
+
+    &.surface-alt {
+        background: $light-bg;
+    }
+
+    .icon-box {
+        width: 52px;
+        height: 52px;
+        border-radius: $border-radius;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: $spacing-lg;
+
+        &.soft {
+            background: #eef2ff;
+            color: $primary-color;
+        }
+
+        &.gradient {
+            background: $primary-gradient;
+            color: $white;
+        }
+
+        .material-icons {
+            font-size: 28px;
+        }
+    }
+
+    h3 {
+        font-size: $font-size-xl;
+        font-weight: 700;
+        margin-bottom: $spacing-md;
+    }
+
+    p {
+        color: $medium-gray;
+        line-height: 1.7;
+    }
+}
+
+// Pricing Preview Cards
+.pricing-preview-grid {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: $spacing-2xl;
+
+    @media (max-width: $breakpoint-lg) {
+        grid-template-columns: 1fr;
+    }
+
+    .pricing-card {
+        padding: $spacing-2xl;
+        display: flex;
+        flex-direction: column;
+
+        &.highlighted {
+            border: 2px solid $primary-color;
+            box-shadow: $box-shadow-large;
+        }
+
+        .plan-badge {
+            align-self: flex-start;
+            background: $primary-color;
+            color: $white;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: $spacing-md;
+        }
+
+        h3 {
+            font-size: $font-size-2xl;
+            font-weight: 700;
+            margin-bottom: $spacing-sm;
+        }
+
+        .plan-price {
+            margin-bottom: $spacing-md;
+
+            strong {
+                font-size: $font-size-3xl;
+                font-weight: 800;
+            }
+
+            span {
+                display: block;
+                font-size: $font-size-sm;
+                color: $light-gray;
+                margin-top: 2px;
+            }
+        }
+
+        .plan-description {
+            color: $medium-gray;
+            margin-bottom: $spacing-xl;
+            flex-grow: 1;
+        }
+    }
+}
+
+// Testimonials
+.testimonial-card {
+    padding: $spacing-2xl;
+    background: $light-bg;
+
+    .testimonial-content {
+        margin-bottom: $spacing-xl;
+        font-size: $font-size-lg;
+        line-height: 1.7;
+        color: $dark-gray;
+        font-style: italic;
+    }
+
+    .testimonial-author {
+        display: flex;
+        align-items: center;
+        gap: $spacing-md;
+
+        .author-avatar {
+            width: 52px;
+            height: 52px;
+            background: $primary-dark;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: $white;
+            font-weight: 700;
+            font-size: $font-size-lg;
+            flex-shrink: 0;
+        }
+
+        .author-info {
+            h3 {
+                font-size: $font-size-lg;
+                font-weight: 700;
+                margin-bottom: $spacing-xs;
+            }
+
+            p {
+                color: $light-gray;
+                font-size: $font-size-sm;
+            }
+        }
+    }
+}
+
+// CTA Section
+.cta-section {
+    background: $secondary-gradient;
+    color: $white;
+    text-align: center;
+
+    .cta-content {
+        max-width: 820px;
+        margin: 0 auto;
+
+        h2 {
+            font-size: $font-size-4xl;
+            font-weight: 700;
+            margin-bottom: $spacing-lg;
+
+            @media (max-width: $breakpoint-lg) {
+                font-size: $font-size-3xl;
+            }
+        }
+
+        p {
+            font-size: $font-size-xl;
+            color: #f8fafc;
+            margin: 0 auto $spacing-3xl;
+            max-width: 640px;
+
+            @media (max-width: $breakpoint-md) {
+                font-size: $font-size-lg;
+            }
+        }
+
+        .cta-features {
+            list-style: none;
+            display: flex;
+            justify-content: center;
+            gap: $spacing-2xl;
+            margin-bottom: $spacing-3xl;
+            flex-wrap: wrap;
+
+            @media (max-width: $breakpoint-md) {
+                flex-direction: column;
+                align-items: center;
+                gap: $spacing-md;
+            }
+
+            .cta-feature {
+                display: flex;
+                align-items: center;
+                gap: $spacing-sm;
+                font-weight: 600;
+
+                .material-icons {
+                    color: #86efac;
+                }
+            }
+        }
+
+        .cta-actions {
+            display: flex;
+            justify-content: center;
+            gap: $spacing-lg;
+            flex-wrap: wrap;
+        }
+
+        .cta-note {
+            font-size: $font-size-sm;
+            color: #f1f5f9;
+            margin-top: $spacing-xl;
+        }
+    }
+}

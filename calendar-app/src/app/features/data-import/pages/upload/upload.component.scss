@@ -1,0 +1,67 @@
+.parent {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr auto auto; /* Top row fills space, settings & result auto-size */
+  min-height: 100vh;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  box-sizing: border-box;
+}
+
+.section {
+  padding: 1rem;
+  border-radius: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  min-width: 0; /* Prevents grid blowout from wide textareas */
+  border: 1px solid #cbd5e1;
+}
+
+.section h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+  color: #0f172a;
+}
+
+/* EN 301 549 compliant high-contrast soft tints (>12:1 contrast with #0f172a) */
+.section-event-upload {
+  background-color: #fef2f2;
+}
+
+.section-task-upload {
+  background-color: #ecfdf5;
+}
+
+.settings-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  padding: 0.25rem 0;
+}
+
+.section-result {
+  background-color: #faf5ff;
+  grid-column: 1 / -1;
+}
+
+.tab-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+}
+
+.disabled-hint {
+  margin-left: 0.5rem;
+  font-size: 0.875rem;
+  color: #475569; /* >= 4.5:1 contrast ratio */
+  font-style: italic;
+}
+
+/* Responsive reflow for mobile / 200%+ browser zoom (EN 301 549 9.1.4.10) */
+@media (max-width: 900px) {
+  .parent {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+  }
+}

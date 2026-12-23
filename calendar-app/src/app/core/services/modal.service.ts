@@ -1,8 +1,8 @@
-import { Injectable } from '@angular/core';
+﻿import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { CalendarEvent } from 'angular-calendar';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { EventDetailComponent } from '../../features/calendar/event-detail/event-detail.component';
+import { EventDetailComponent } from '@features/calendar/components/event-detail/event-detail.component';
 
 @Injectable({
   providedIn: 'root',

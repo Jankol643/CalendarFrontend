@@ -1,34 +1,45 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { AppComponent } from './app/app.component';
+import { registerLocaleData } from '@angular/common';
+import localeDe from '@angular/common/locales/de';
+import {
+  importProvidersFrom,
+  LOCALE_ID,
+  provideZoneChangeDetection,
+} from '@angular/core';
 import {
   provideHttpClient,
   withInterceptors,
   withXhr,
-} from '@angular/common/http'; // Use withInterceptors
+} from '@angular/common/http';
 import { provideRouter } from '@angular/router';
-import { importProvidersFrom, provideZoneChangeDetection } from '@angular/core';
+import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
+import { MatNativeDateModule } from '@angular/material/core';
 import { CalendarModule, DateAdapter } from 'angular-calendar';
 import { adapterFactory } from 'angular-calendar/date-adapters/date-fns';
-import { routes } from './app/core/app.routes';
-import { authInterceptor } from './app/features/auth/auth.interceptor'; // Import the interceptor function
-import { MatNativeDateModule } from '@angular/material/core';
+
+import { AppComponent } from './app/app.component';
+import { routes } from './app/app.routes';
+import { authInterceptor } from './app/core/auth/interceptors/auth.interceptor';
+
+// Deutsche Lokalisierungsdaten für DatePipe, Material & angular-calendar registrieren
+registerLocaleData(localeDe);
 
 bootstrapApplication(AppComponent, {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
+    { provide: LOCALE_ID, useValue: 'de' },
+    provideAnimationsAsync(),
     provideRouter(routes),
     provideHttpClient(
       withXhr(),
-      // Use withInterceptors to provide function-based interceptors
-      withInterceptors([authInterceptor]),
+      withInterceptors([authInterceptor])
     ),
-    // Remove: { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
     importProvidersFrom(
       CalendarModule.forRoot({
         provide: DateAdapter,
         useFactory: adapterFactory,
       }),
+      MatNativeDateModule
     ),
-    importProvidersFrom(MatNativeDateModule),
   ],
-});
+}).catch((err) => console.error(err));

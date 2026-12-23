@@ -1,0 +1,205 @@
+<h1 mat-dialog-title id="event-dialog-title">Termin hinzufügen</h1>
+
+<div mat-dialog-content class="dialog-content">
+  <div class="toolbar">
+    <button type="button" mat-stroked-button (click)="randomiseForm()">
+      Formular zufällig ausfüllen
+    </button>
+    <span class="sr-only" aria-live="polite">{{ statusMessage() }}</span>
+  </div>
+
+  @if (submitError()) {
+    <div class="error-banner" role="alert">
+      {{ submitError() }}
+    </div>
+  }
+
+  <form
+    id="event-form"
+    [formGroup]="eventForm"
+    (ngSubmit)="addEvent()"
+    class="event-form"
+    novalidate
+  >
+    <!-- Kalender-Auswahl -->
+    <mat-form-field appearance="fill" class="full-width">
+      <mat-label>Kalender auswählen</mat-label>
+<mat-select formControlName="calendar" required>
+  <mat-option [value]="null" disabled>Bitte einen Kalender wählen</mat-option>
+  @for (calendar of calendars(); track calendar.id) {
+    <mat-option [value]="calendar.id">
+      {{ calendar.title }}
+    </mat-option>
+  }
+</mat-select>
+
+      @if (eventForm.controls.calendar.hasError('required')) {
+        <mat-error>Bitte wählen Sie einen Kalender aus.</mat-error>
+      }
+    </mat-form-field>
+
+    <!-- Titel -->
+    <mat-form-field appearance="fill" class="full-width">
+      <mat-label>Titel</mat-label>
+      <input
+        matInput
+        type="text"
+        formControlName="title"
+        required
+        autocomplete="off"
+      />
+      @if (eventForm.controls.title.hasError('required')) {
+        <mat-error>Ein Titel ist erforderlich.</mat-error>
+      }
+    </mat-form-field>
+
+    <!-- Beschreibung -->
+    <mat-form-field appearance="fill" class="full-width">
+      <mat-label>Beschreibung</mat-label>
+      <textarea matInput formControlName="description" rows="3"></textarea>
+    </mat-form-field>
+
+    <!-- Ganztägig -->
+    <div class="checkbox-row">
+      <mat-checkbox formControlName="allDay">Ganztägiger Termin</mat-checkbox>
+    </div>
+
+    <!-- Beginn (Semantisch gruppiert nach EN 301 549 9.1.3.1) -->
+    <fieldset class="datetime-group">
+      <legend>Beginn</legend>
+      <div class="datetime-fields">
+        <mat-form-field appearance="fill">
+          <mat-label>Startdatum</mat-label>
+          <input
+            matInput
+            [matDatepicker]="startDatePicker"
+            formControlName="startDate"
+            required
+          />
+          <mat-datepicker-toggle
+            [for]="startDatePicker"
+            matSuffix
+            aria-label="Startdatum im Kalender auswählen"
+          />
+          <mat-datepicker #startDatePicker />
+          @if (eventForm.controls.startDate.hasError('required')) {
+            <mat-error>Startdatum ist erforderlich.</mat-error>
+          }
+        </mat-form-field>
+
+        @if (!eventForm.controls.allDay.value) {
+          <mat-form-field appearance="fill">
+            <mat-label>Startzeit</mat-label>
+            <input
+              matInput
+              [matTimepicker]="startTimePicker"
+              formControlName="startTime"
+              required
+            />
+            <mat-timepicker-toggle
+              [for]="startTimePicker"
+              matSuffix
+              aria-label="Startzeit auswählen"
+            />
+            <mat-timepicker #startTimePicker />
+            @if (eventForm.controls.startTime.hasError('required')) {
+              <mat-error>Startzeit ist erforderlich.</mat-error>
+            }
+          </mat-form-field>
+        }
+      </div>
+    </fieldset>
+
+    <!-- Ende (Semantisch gruppiert nach EN 301 549 9.1.3.1) -->
+    <fieldset class="datetime-group">
+      <legend>Ende</legend>
+      <div class="datetime-fields">
+        <mat-form-field appearance="fill">
+          <mat-label>Enddatum</mat-label>
+          <input
+            matInput
+            [matDatepicker]="endPicker"
+            formControlName="endDate"
+            required
+          />
+          <mat-datepicker-toggle
+            matSuffix
+            [for]="endPicker"
+            aria-label="Enddatum im Kalender auswählen"
+          />
+          <mat-datepicker #endPicker />
+          @if (eventForm.controls.endDate.hasError('required')) {
+            <mat-error>Enddatum ist erforderlich.</mat-error>
+          }
+        </mat-form-field>
+
+        @if (!eventForm.controls.allDay.value) {
+          <mat-form-field appearance="fill">
+            <mat-label>Endzeit</mat-label>
+            <input
+              matInput
+              [matTimepicker]="endTimePicker"
+              formControlName="endTime"
+              required
+            />
+            <mat-timepicker-toggle
+              [for]="endTimePicker"
+              matSuffix
+              aria-label="Endzeit auswählen"
+            />
+            <mat-timepicker #endTimePicker />
+            @if (eventForm.controls.endTime.hasError('required')) {
+              <mat-error>Endzeit ist erforderlich.</mat-error>
+            }
+          </mat-form-field>
+        }
+      </div>
+    </fieldset>
+
+    <!-- Zeitzone -->
+    <mat-form-field appearance="fill" class="full-width">
+      <mat-label>Zeitzone</mat-label>
+      <input
+        type="text"
+        matInput
+        formControlName="timezone"
+        [matAutocomplete]="auto"
+        placeholder="Nach einer Zeitzone suchen"
+      />
+      <mat-autocomplete #auto="matAutocomplete">
+        @for (timezone of filteredTimezones(); track timezone.name) {
+          <mat-option [value]="timezone.name">
+            {{ timezone.name }} (UTC{{ timezone.utcOffset }})
+          </mat-option>
+        }
+      </mat-autocomplete>
+    </mat-form-field>
+
+    <!-- Ort -->
+    <mat-form-field appearance="fill" class="full-width">
+      <mat-label>Ort</mat-label>
+      <input matInput type="text" formControlName="location" />
+    </mat-form-field>
+  </form>
+</div>
+
+<div mat-dialog-actions align="end">
+  <button type="button" mat-button (click)="onNoClick()" [disabled]="loading()">
+    Abbrechen
+  </button>
+  <button
+    type="submit"
+    form="event-form"
+    mat-flat-button
+    color="primary"
+    [disabled]="loading()"
+    [attr.aria-busy]="loading()"
+  >
+    @if (loading()) {
+      <mat-spinner diameter="18" aria-hidden="true" />
+      <span>Wird gespeichert...</span>
+    } @else {
+      <span>Speichern</span>
+    }
+  </button>
+</div>

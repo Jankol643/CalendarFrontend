@@ -1,0 +1,258 @@
+.pricing-section {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 4rem 1.5rem;
+  color: #111827; // Hoher Kontrast (> 15:1 auf Weiß)
+}
+
+.pricing-header {
+  text-align: center;
+  margin-bottom: 3.5rem;
+
+  h1 {
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    font-weight: 800;
+    margin-bottom: 0.75rem;
+    letter-spacing: -0.02em;
+  }
+
+  .subtitle {
+    color: #4b5563; // Kontrast 7.5:1 auf Weiß (WCAG AAA)
+    font-size: 1.125rem;
+    max-width: 600px;
+    margin: 0 auto 2rem;
+  }
+}
+
+.billing-toggle {
+  display: inline-flex;
+  background-color: #f3f4f6;
+  padding: 0.35rem;
+  border-radius: 9999px;
+  border: 1px solid #d1d5db;
+  gap: 0.25rem;
+
+  button {
+    border: none;
+    background: transparent;
+    padding: 0.6rem 1.25rem;
+    border-radius: 9999px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: #374151;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+
+    &.active {
+      background-color: #ffffff;
+      color: #111827;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    &:focus-visible {
+      outline: 3px solid #1d4ed8;
+      outline-offset: 2px;
+    }
+  }
+
+  .discount-badge {
+    display: inline-block;
+    background-color: #166534; // Dunkelgrün mit weißem Text: Kontrast 7.1:1
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.15rem 0.55rem;
+    border-radius: 9999px;
+    margin-left: 0.35rem;
+  }
+}
+
+.status-banner {
+  background-color: #eff6ff;
+  border: 1px solid #1d4ed8;
+  color: #1e3a8a;
+  padding: 1rem 1.25rem;
+  border-radius: 0.5rem;
+  margin-bottom: 2rem;
+  text-align: center;
+  font-weight: 600;
+}
+
+.plans-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 2rem;
+  align-items: stretch;
+  margin-bottom: 5rem;
+}
+
+.plan-card {
+  position: relative;
+  background-color: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 1rem;
+  padding: 2.25rem 2rem;
+  display: flex;
+  flex-direction: column;
+
+  &.highlighted {
+    border: 2px solid #1d4ed8;
+    box-shadow: 0 12px 28px -6px rgba(29, 78, 216, 0.16);
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  .plan-description {
+    color: #4b5563;
+    font-size: 0.95rem;
+    min-height: 2.8rem;
+    margin-bottom: 1.25rem;
+  }
+}
+
+.popular-badge {
+  position: absolute;
+  top: -0.9rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: #1d4ed8; // Kontrast 6.7:1 mit Weiß
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.3rem 0.9rem;
+  border-radius: 9999px;
+  white-space: nowrap;
+}
+
+.price-display {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.35rem;
+
+  .amount {
+    font-size: 2.75rem;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+
+  .period,
+  .per-user {
+    color: #4b5563;
+    font-size: 1rem;
+  }
+}
+
+.billing-subtext {
+  font-size: 0.875rem;
+  color: #4b5563;
+  min-height: 1.4rem;
+  margin-bottom: 1.5rem;
+}
+
+.cta-button {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border-radius: 0.5rem;
+  border: 2px solid #1d4ed8;
+  background-color: #ffffff;
+  color: #1d4ed8;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  margin-bottom: 1.75rem;
+  transition: background-color 0.2s, color 0.2s;
+
+  &:hover {
+    background-color: #eff6ff;
+  }
+
+  &.primary {
+    background-color: #1d4ed8;
+    color: #ffffff;
+
+    &:hover {
+      background-color: #1e40af;
+    }
+  }
+
+  &:focus-visible {
+    outline: 3px solid #111827;
+    outline-offset: 2px;
+  }
+}
+
+.features-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  font-size: 0.95rem;
+  color: #1f2937;
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+  }
+
+  .check-icon {
+    color: #166534;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+}
+
+.faq-section {
+  border-top: 1px solid #e5e7eb;
+  padding-top: 3.5rem;
+
+  h2 {
+    text-align: center;
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin-bottom: 2.5rem;
+  }
+}
+
+.faq-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 2rem;
+}
+
+.faq-item {
+  h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  p {
+    color: #4b5563;
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+}
+
+// Hilfsklasse für Screenreader-only Überschriften (falls Bootstrap nicht geladen ist)
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
