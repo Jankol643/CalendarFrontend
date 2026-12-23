@@ -1,0 +1,179 @@
+@use "sass:color";
+@use "variables" as *;
+
+.calendar-dialog-container {
+  font-family: $font-family;
+  color: $dark-gray;
+  background-color: $white;
+  padding: $spacing-xs 0;
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $spacing-md $spacing-md $spacing-sm $spacing-xl;
+  border-bottom: 1px solid $border-subtle;
+
+  h2[mat-dialog-title] {
+    margin: 0;
+    padding: 0;
+    font-family: $font-family;
+    font-size: $font-size-xl;
+    font-weight: 700;
+    color: $dark-gray;
+    line-height: 1.4;
+  }
+
+  .close-btn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: $border-radius-sm;
+    border: 1px solid transparent;
+    background: transparent;
+    color: $medium-gray;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+
+    &:hover:not(:disabled) {
+      background-color: $light-bg;
+      color: $dark-gray;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+}
+
+.dialog-body {
+  padding: $spacing-xl;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-lg;
+  overflow: visible;
+}
+
+.full-width {
+  width: 100%;
+
+  --mdc-outlined-text-field-outline-color: #{$border-subtle};
+  --mdc-outlined-text-field-hover-outline-color: #{$medium-gray};
+  --mdc-outlined-text-field-focus-outline-color: #{$primary-color};
+  --mdc-outlined-text-field-label-text-color: #{$light-gray};
+  --mdc-outlined-text-field-focus-label-text-color: #{$primary-color};
+  --mdc-outlined-text-field-input-text-color: #{$dark-gray};
+  --mdc-outlined-text-field-container-shape: #{$border-radius-sm};
+}
+
+.color-picker-section {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-sm;
+
+  .section-label {
+    font-size: $font-size-sm;
+    font-weight: 600;
+    color: $dark-gray;
+  }
+
+  .color-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacing-xs;
+  }
+
+  .color-swatch {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    .swatch-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid rgba($dark-gray, 0.35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+      mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+        color: $white;
+      }
+    }
+
+    &.light-swatch .swatch-dot mat-icon {
+      color: $dark-gray;
+    }
+
+    &:hover .swatch-dot {
+      transform: scale(1.1);
+    }
+
+    &.selected .swatch-dot {
+      box-shadow: 0 0 0 2px $white, 0 0 0 4px $primary-color;
+    }
+  }
+}
+
+.error-banner {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  background-color: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #f87171;
+  padding: $spacing-md;
+  border-radius: $border-radius-sm;
+  font-size: $font-size-sm;
+  font-weight: 500;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+}
+
+.dialog-footer {
+  padding: $spacing-md $spacing-xl $spacing-xl;
+  gap: $spacing-md;
+  border-top: 1px solid $border-subtle;
+
+  .btn[aria-disabled='true'] {
+    background-color: $light-bg;
+    color: $light-gray;
+    border-color: $border-subtle;
+    box-shadow: none;
+
+    &:hover {
+      transform: none;
+      background-color: $light-bg;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .color-swatch.selected .swatch-dot {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+}

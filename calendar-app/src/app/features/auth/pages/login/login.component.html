@@ -1,0 +1,148 @@
+<mat-card class="login-card fade-in">
+  <mat-card-header class="card-header">
+    <div class="header-content">
+      <div class="icon-container">
+        <mat-icon class="login-icon" aria-hidden="true">lock_person</mat-icon>
+      </div>
+      <!-- EN 301 549: Echte <h1>-Hauptüberschrift statt nur div -->
+      <h1 class="mat-headline-5 login-title">Willkommen zurück</h1>
+      <mat-card-subtitle class="login-subtitle">Melde dich in deinem Konto an</mat-card-subtitle>
+    </div>
+  </mat-card-header>
+
+  <mat-card-content class="card-body">
+    <!-- Fehlermeldung -->
+  @if (errorMessage(); as error) {
+      <div class="error-message" role="alert" aria-live="assertive">
+        <mat-icon class="error-icon" aria-hidden="true">error_outline</mat-icon>
+        <span>{{ error }}</span>
+      </div>
+    }
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate class="login-form" aria-label="Anmeldeformular">
+      <!-- E-Mail-Feld -->
+      <mat-form-field appearance="outline" class="form-field">
+        <mat-label>E-Mail-Adresse</mat-label>
+        <mat-icon matPrefix class="field-icon" aria-hidden="true">email</mat-icon>
+        <input
+          matInput
+          type="email"
+          formControlName="email"
+          [attr.aria-invalid]="(f['email'].touched || submitted) && f['email'].errors ? 'true' : null"
+          [attr.aria-describedby]="(f['email'].touched || submitted) && f['email'].errors ? 'email-errors' : null"
+          autocomplete="email"
+          placeholder="name@beispiel.at"
+          required />
+        @if ((f['email'].touched || submitted) && f['email'].errors) {
+          <mat-error id="email-errors">
+            @if (f['email'].errors?.['required']) {
+              <span>Bitte gib deine E-Mail-Adresse ein.</span>
+            }
+            @if (f['email'].errors?.['email']) {
+              <span>Bitte gib eine gültige E-Mail-Adresse ein.</span>
+            }
+          </mat-error>
+        }
+      </mat-form-field>
+
+      <!-- Passwort-Feld -->
+      <mat-form-field appearance="outline" class="form-field">
+        <mat-label>Passwort</mat-label>
+        <mat-icon matPrefix class="field-icon" aria-hidden="true">lock</mat-icon>
+        <input
+          matInput
+          [type]="hidePassword() ? 'password' : 'text'"
+          formControlName="password"
+          [attr.aria-invalid]="(f['password'].touched || submitted) && f['password'].errors ? 'true' : null"
+          [attr.aria-describedby]="(f['password'].touched || submitted) && f['password'].errors ? 'password-errors' : null"
+          autocomplete="current-password"
+          placeholder="Passwort eingeben"
+          required />
+        <button
+          mat-icon-button
+          matSuffix
+          type="button"
+          class="password-toggle"
+          (click)="togglePasswordVisibility($event)"
+          [attr.aria-label]="hidePassword() ? 'Passwort anzeigen' : 'Passwort verbergen'"
+          [attr.aria-pressed]="!hidePassword()">
+          <mat-icon aria-hidden="true">{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+        @if ((f['password'].touched || submitted) && f['password'].errors) {
+          <mat-error id="password-errors">
+            @if (f['password'].errors?.['required']) {
+              <span>Bitte gib dein Passwort ein.</span>
+            }
+            @if (f['password'].errors?.['minlength']) {
+              <span>Das Passwort muss mindestens 6 Zeichen lang sein.</span>
+            }
+          </mat-error>
+        }
+      </mat-form-field>
+
+      <!-- Angemeldet bleiben & Passwort vergessen -->
+      <div class="form-options">
+        <mat-checkbox formControlName="rememberMe" class="remember-me">
+          Angemeldet bleiben
+        </mat-checkbox>
+        <a routerLink="/forgot-password" class="forgot-password">
+          Passwort vergessen?
+        </a>
+      </div>
+
+      <!-- Anmelden-Button (EN 301 549: Nur während loading gesperrt, nicht bei invalidem Formular) -->
+      <button
+        mat-raised-button
+        color="primary"
+        type="submit"
+        [disabled]="loading() || googleLoading()"
+        [attr.aria-disabled]="loading() || googleLoading()"
+        class="login-button">
+        <span class="button-content">
+          @if (loading()) {
+            <mat-progress-spinner diameter="20" mode="indeterminate" class="spinner" aria-hidden="true"></mat-progress-spinner>
+            <span class="visually-hidden">Anmeldung läuft, bitte warten…</span>
+          } @else {
+            <span class="button-text">Anmelden</span>
+          }
+        </span>
+      </button>
+
+      <!-- Trennlinie (für Screenreader ausgeblendet, da rein visuell) -->
+      <div class="divider" aria-hidden="true">
+        <span class="divider-text">oder</span>
+      </div>
+
+      <!-- Google-Anmeldung -->
+      <div class="google-signin-container">
+        <div id="google-signin-button"></div>
+        @if (googleLoading()) {
+          <div class="google-loading" role="status" aria-live="polite">
+            <mat-progress-spinner diameter="24" mode="indeterminate" aria-hidden="true"></mat-progress-spinner>
+            <span>Anmeldung mit Google läuft…</span>
+          </div>
+        }
+      </div>
+
+      <!-- GitHub-Button (optional, barrierefrei als demnächst verfügbar gekennzeichnet) -->
+      <button
+        mat-stroked-button
+        type="button"
+        class="social-button github-button"
+        disabled
+        aria-disabled="true"
+        aria-label="Mit GitHub fortfahren (demnächst verfügbar)">
+        <mat-icon class="social-icon" aria-hidden="true">code</mat-icon>
+        <span>Mit GitHub fortfahren (bald verfügbar)</span>
+      </button>
+
+      <!-- Registrierungs-Link -->
+      <div class="signup-link">
+        <span>Noch kein Konto vorhanden?</span>
+        <a mat-button routerLink="/auth/register" class="signup-button">
+          Jetzt registrieren
+        </a>
+      </div>
+    </form>
+  </mat-card-content>
+</mat-card>

@@ -1,0 +1,102 @@
+<section class="pricing-section" aria-labelledby="pricing-heading">
+  <div class="pricing-header">
+    <h1 id="pricing-heading">Einfache, transparente Preise</h1>
+    <p class="subtitle">
+      Plane deine Aufgaben intelligent rund um deine bestehenden Termine. Jederzeit kündbar.
+    </p>
+
+    <!-- EN 301 549: Barrierefreie Button-Gruppe mit aria-pressed -->
+    <div class="billing-toggle" role="group" aria-label="Abrechnungszeitraum wählen">
+      <button
+        type="button"
+        [class.active]="!isYearly()"
+        [attr.aria-pressed]="!isYearly()"
+        (click)="setBillingCycle(false)">
+        Monatlich
+      </button>
+      <button
+        type="button"
+        [class.active]="isYearly()"
+        [attr.aria-pressed]="isYearly()"
+        (click)="setBillingCycle(true)">
+        Jährlich <span class="discount-badge">20 % sparen</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Statusmeldung für Screenreader & Nutzer beim Plan-Klick -->
+  @if (statusMessage()) {
+    <div class="status-banner" role="status" aria-live="polite">
+      {{ statusMessage() }}
+    </div>
+  }
+
+  <!-- Preiskarten -->
+  <div class="plans-grid">
+    @for (plan of plans; track plan.id) {
+      <article
+        class="plan-card"
+        [class.highlighted]="plan.highlighted"
+        [attr.aria-labelledby]="'plan-title-' + plan.id">
+
+        @if (plan.badge) {
+          <div class="popular-badge">{{ plan.badge }}</div>
+        }
+
+        <h2 [id]="'plan-title-' + plan.id">{{ plan.name }}</h2>
+        <p class="plan-description">{{ plan.description }}</p>
+
+        <!-- aria-live="polite" liest Preisänderungen beim Umschalten vor -->
+        <div class="price-display" aria-live="polite">
+          <span class="amount">{{ isYearly() ? plan.yearlyPrice : plan.monthlyPrice }} €</span>
+          <span class="period">/ Monat</span>
+          @if (plan.id === 'team') {
+            <span class="per-user">pro Person</span>
+          }
+        </div>
+
+        <p class="billing-subtext">
+          @if (isYearly() && plan.yearlyPrice > 0) {
+            Jährlich abgerechnet ({{ plan.yearlyPrice * 12 }} € / Jahr, inkl. USt.)
+          } @else if (!isYearly() && plan.monthlyPrice > 0) {
+            Monatlich kündbar (inkl. USt.)
+          } @else {
+            Dauerhaft kostenlos, keine Kreditkarte nötig
+          }
+        </p>
+
+        <button
+          type="button"
+          class="cta-button"
+          [class.primary]="plan.highlighted"
+          [attr.aria-label]="plan.ctaAriaLabel"
+          (click)="selectPlan(plan)">
+          {{ plan.ctaText }}
+        </button>
+
+        <h3 class="visually-hidden">Enthaltene Funktionen im Tarif {{ plan.name }}</h3>
+        <ul class="features-list">
+          @for (feature of plan.features; track feature) {
+            <li>
+              <span class="check-icon" aria-hidden="true">✓</span>
+              <span>{{ feature }}</span>
+            </li>
+          }
+        </ul>
+      </article>
+    }
+  </div>
+
+  <!-- Häufig gestellte Fragen (FAQ) -->
+  <section class="faq-section" aria-labelledby="faq-heading">
+    <h2 id="faq-heading">Häufig gestellte Fragen</h2>
+    <div class="faq-grid">
+      @for (item of faqs; track item.question) {
+        <div class="faq-item">
+          <h3>{{ item.question }}</h3>
+          <p>{{ item.answer }}</p>
+        </div>
+      }
+    </div>
+  </section>
+</section>

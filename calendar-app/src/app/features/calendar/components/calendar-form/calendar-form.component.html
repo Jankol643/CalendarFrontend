@@ -1,0 +1,118 @@
+<div class="calendar-dialog-container">
+  <div class="dialog-header">
+    <h2 mat-dialog-title id="dialog-title">{{ dialogTitle }}</h2>
+    <button
+      type="button"
+      class="close-btn"
+      (click)="onCancel()"
+      [disabled]="isSubmitting"
+      aria-label="Dialog schließen"
+    >
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </div>
+
+  <form
+    [formGroup]="calendarForm"
+    (ngSubmit)="onSubmit()"
+    [attr.aria-busy]="isSubmitting"
+    aria-labelledby="dialog-title"
+    novalidate
+  >
+    <mat-dialog-content class="dialog-body">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Name</mat-label>
+        <input
+          #nameInput
+          matInput
+          formControlName="name"
+          placeholder="z. B. Arbeit, Privat, Sport"
+          maxlength="255"
+          autocomplete="off"
+          required
+          cdkFocusInitial
+          [attr.aria-invalid]="nameControl.invalid && nameControl.touched"
+        />
+        <mat-hint align="end" aria-live="off">
+          {{ nameControl.value.length }}/255
+        </mat-hint>
+
+        <mat-error *ngIf="nameControl.hasError('required') || nameControl.hasError('whitespace')">
+          Bitte gib einen gültigen Kalendernamen ein.
+        </mat-error>
+        <mat-error *ngIf="nameControl.hasError('duplicateName')">
+          Ein Kalender mit diesem Namen existiert bereits.
+        </mat-error>
+        <mat-error *ngIf="nameControl.hasError('maxlength')">
+          Maximal 255 Zeichen erlaubt.
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Farbauswahl mit Roving Tabindex & Pfeiltasten-Navigation -->
+      <div class="color-picker-section">
+        <span id="color-picker-label" class="section-label">Farbe</span>
+        <div
+          class="color-swatches"
+          role="radiogroup"
+          aria-labelledby="color-picker-label"
+          [attr.aria-disabled]="isSubmitting"
+        >
+          <button
+            #swatchBtn
+            *ngFor="let color of presetColors; let i = index"
+            type="button"
+            class="color-swatch"
+            [class.selected]="isSelectedColor(color.hex)"
+            [class.light-swatch]="color.isLight"
+            [disabled]="isSubmitting"
+            [attr.aria-label]="color.label"
+            [attr.aria-checked]="isSelectedColor(color.hex)"
+            [attr.tabindex]="isSelectedColor(color.hex) ? 0 : -1"
+            role="radio"
+            (click)="selectColor(color.hex)"
+            (keydown)="onSwatchKeydown($event, i)"
+          >
+            <span class="swatch-dot" [style.backgroundColor]="color.hex">
+              <mat-icon *ngIf="isSelectedColor(color.hex)" aria-hidden="true">check</mat-icon>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Screenreader-Ansage für Ladestatus -->
+      <div class="visually-hidden" aria-live="polite" aria-atomic="true">
+        {{ liveStatusMessage }}
+      </div>
+
+      <div
+        #errorBanner
+        *ngIf="errorMessage"
+        class="error-banner"
+        role="alert"
+        tabindex="-1"
+      >
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <span>{{ errorMessage }}</span>
+      </div>
+    </mat-dialog-content>
+
+    <mat-dialog-actions align="end" class="dialog-footer">
+      <button
+        type="button"
+        class="btn btn-outline"
+        (click)="onCancel()"
+        [disabled]="isSubmitting"
+      >
+        Abbrechen
+      </button>
+      <button
+        type="submit"
+        class="btn btn-brand"
+        [disabled]="isSubmitting"
+        [attr.aria-disabled]="calendarForm.invalid || isSubmitting"
+      >
+        {{ submitButtonLabel }}
+      </button>
+    </mat-dialog-actions>
+  </form>
+</div>

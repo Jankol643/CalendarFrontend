@@ -1,0 +1,46 @@
+<div class="editor-wrapper" [class.editor-wrapper--disabled]="isDisabled()">
+  @if (label()) {
+    <label [for]="inputId" class="editor-label">{{ label() }}</label>
+  }
+
+  <div class="editor" [class.editor--invalid]="invalid()">
+    <!-- Decorative line numbers hidden from assistive tech (EN 301 549) -->
+    <div class="gutter" #gutter aria-hidden="true">
+      @for (num of gutterRows(); track $index) {
+        <div class="gutter-row">{{ num || '\u00A0' }}</div>
+      }
+    </div>
+
+    <div class="input-area">
+      <!-- Hidden mirror for exact soft-wrap height calculation -->
+      <div class="mirror" #mirror aria-hidden="true">
+        @for (line of rawLines(); track $index) {
+          <div class="mirror-line">{{ line || '\u00A0' }}</div>
+        }
+      </div>
+
+      <textarea
+        #textarea
+        [id]="inputId"
+        class="input"
+        [value]="value()"
+        [disabled]="isDisabled()"
+        [attr.aria-label]="!label() ? ariaLabel() : null"
+        [attr.aria-invalid]="invalid() || null"
+        [attr.aria-describedby]="invalid() && errorMessage() ? errorId : null"
+        [placeholder]="placeholder()"
+        (input)="onInput($event)"
+        (blur)="onBlur()"
+        (scroll)="syncScroll()"
+        spellcheck="false"
+      ></textarea>
+    </div>
+  </div>
+
+  <!-- Live error region for screen readers (EN 301 549 9.3.3.1) -->
+  @if (invalid() && errorMessage()) {
+    <p [id]="errorId" class="editor-error" role="alert">
+      {{ errorMessage() }}
+    </p>
+  }
+</div>

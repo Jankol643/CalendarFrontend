@@ -1,0 +1,121 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.editor-label {
+  display: block;
+  margin-bottom: 0.375rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: #0f172a;
+}
+
+.editor {
+  display: flex;
+  width: 100%;
+  height: 24rem;
+  border: 1px solid #64748b; /* >= 3:1 non-text contrast (EN 301 549 9.1.4.11) */
+  border-radius: 0.375rem;
+  background-color: #ffffff;
+  overflow: hidden;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+
+/* High-visibility keyboard focus indicator (EN 301 549 9.2.4.7) */
+.editor:focus-within {
+  outline: 2px solid #0f172a;
+  outline-offset: 2px;
+  border-color: #0f172a;
+}
+
+/* Validation error state (EN 301 549 9.1.4.1 - uses border width + text, not color alone) */
+.editor--invalid {
+  border-color: #b91c1c;
+  border-width: 2px;
+}
+
+.editor--invalid:focus-within {
+  outline-color: #b91c1c;
+  border-color: #b91c1c;
+}
+
+.editor-error {
+  margin: 0.375rem 0 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #b91c1c; /* 6.47:1 contrast ratio on white (EN 301 549 9.1.4.3) */
+}
+
+/* Disabled state */
+.editor-wrapper--disabled .editor {
+  background-color: #f1f5f9;
+  border-color: #94a3b8;
+  cursor: not-allowed;
+}
+
+.editor-wrapper--disabled .input {
+  color: #475569;
+  cursor: not-allowed;
+}
+
+.gutter {
+  min-width: 3.25rem;
+  padding: 0.75rem 0.5rem;
+  background-color: #f8fafc;
+  color: #475569; /* 7.5:1 contrast ratio on #f8fafc */
+  border-right: 1px solid #cbd5e1;
+  text-align: right;
+  user-select: none;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.gutter-row {
+  height: 1.5rem;
+}
+
+.input-area {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+}
+
+/* Shared typography & wrapping rules between mirror and textarea */
+.mirror,
+.input {
+  margin: 0;
+  padding: 0.75rem;
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.mirror {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.input {
+  position: relative;
+  height: 100%;
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: #0f172a;
+  overflow-y: auto;
+  overflow-x: hidden;
+}

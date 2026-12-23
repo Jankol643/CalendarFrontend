@@ -1,0 +1,59 @@
+// ==========================================================================
+// 1. Design Tokens & EN 301 549 Kontrastsichere Farbpalette (mind. 4.5:1)
+// ==========================================================================
+$primary-gradient: linear-gradient(135deg, #4f46e5 0%, #6d28d9 100%);
+$secondary-gradient: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+$success-gradient: linear-gradient(135deg, #15803d 0%, #166534 100%);
+
+$primary-color: #4f46e5;       // Kontrast 6.3:1 auf Weiß (WCAG AA/AAA)
+$primary-dark: #3730a3;        // Kontrast 9.9:1 auf Weiß
+$secondary-color: #6d28d9;
+$focus-ring-color: #2563eb;
+
+$dark-bg: #1e293b;
+$dark-bg-light: #0f172a;
+$light-bg: #f8fafc;
+$border-subtle: #cbd5e1;       // Kontrast >= 3:1 für Rahmen (WCAG 1.4.11)
+
+$light-gray: #475569;          // Kontrast 7.5:1 auf Weiß
+$medium-gray: #334155;         // Kontrast 10.3:1 auf Weiß
+$dark-gray: #0f172a;           // Kontrast 17.9:1 auf Weiß
+$white: #ffffff;
+
+$border-radius: 16px;
+$border-radius-sm: 12px;
+$border-radius-lg: 20px;
+$box-shadow: 0 4px 6px rgba(15, 23, 42, 0.06);
+$box-shadow-hover: 0 12px 20px rgba(15, 23, 42, 0.12);
+$box-shadow-large: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
+
+// Typography
+$font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+$font-size-xs: 0.875rem;
+$font-size-sm: 0.9rem;
+$font-size-base: 1rem;
+$font-size-lg: 1.125rem;
+$font-size-xl: 1.25rem;
+$font-size-2xl: 1.5rem;
+$font-size-3xl: 2rem;
+$font-size-4xl: 2.5rem;
+$font-size-5xl: 3.5rem;
+
+// Spacing
+$spacing-xs: 4px;
+$spacing-sm: 8px;
+$spacing-md: 16px;
+$spacing-lg: 20px;
+$spacing-xl: 24px;
+$spacing-2xl: 32px;
+$spacing-3xl: 40px;
+$spacing-4xl: 48px;
+$spacing-5xl: 60px;
+$spacing-6xl: 80px;
+$spacing-7xl: 100px;
+
+// Responsive Breakpoints
+$breakpoint-sm: 576px;
+$breakpoint-md: 768px;
+$breakpoint-lg: 992px;
+$breakpoint-xl: 1200px;

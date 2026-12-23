@@ -1,0 +1,92 @@
+@if (isDevMode) {
+  <details class="debug-panel">
+    <summary>Event Debug Info ({{ allEvents.length }} geladen)</summary>
+    <p>
+      Events: {{ events.length }} | Tasks: {{ scheduledTasks.length }} |
+      View Date: {{ viewDate | date:'yyyy-MM-dd' }} | View: {{ calendarView }}
+    </p>
+    <div class="debug-actions">
+      <button type="button" class="btn btn-outline" (click)="logAllEvents()">Log All Events</button>
+      <button type="button" class="btn btn-brand" (click)="forceRefresh()">Force Refresh</button>
+    </div>
+  </details>
+}
+
+<section class="calendar-wrapper" aria-labelledby="calendar-view-title">
+  <header class="calendar-toolbar">
+    <h2 id="calendar-view-title" class="calendar-title" aria-live="polite">
+      {{ viewDate | calendarDate:(calendarView + 'ViewTitle'):locale }}
+    </h2>
+  </header>
+
+  <ng-template #customCellTemplate let-day="day" let-locale="locale">
+    <div class="cal-cell-top">
+      <span class="cal-day-number" [attr.aria-label]="day.date | date:'fullDate':undefined:locale">
+        {{ day.date | calendarDate:'monthViewDayNumber':locale }}
+      </span>
+    </div>
+
+    @if (day.events.length > 0) {
+      <ul class="cal-events-list" [attr.aria-label]="day.events.length + ' Termine'">
+        @for (event of day.events; track event.id ?? $index) {
+          <li class="cal-event-item">
+            <button
+              type="button"
+              class="cal-event-btn"
+              [style.border-left-color]="event.color?.primary || '#4f46e5'"
+              (click)="$event.stopPropagation(); handleEvent('Clicked', event)"
+              [attr.aria-label]="(event.start | date:'shortTime':undefined:locale) + ' Uhr: ' + event.title"
+            >
+              <span class="event-time">{{ event.start | date:'shortTime':undefined:locale }}</span>
+              <span class="event-title">{{ event.title }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </ng-template>
+
+  <div class="calendar-container">
+    @if (calendarView === CalendarView.Month) {
+      <mwl-calendar-month-view
+        [viewDate]="viewDate"
+        [events]="visibleEvents"
+        [weekStartsOn]="weekStartsOn"
+        [locale]="locale"
+        [cellTemplate]="customCellTemplate"
+        (eventClicked)="handleEvent('Clicked', $event.event)"
+      />
+    }
+
+    @if (hasLoadedWeek) {
+      <mwl-calendar-week-view
+        [class.view-hidden]="calendarView !== CalendarView.Week"
+        [viewDate]="viewDate"
+        [events]="visibleEvents"
+        [weekStartsOn]="weekStartsOn"
+        [locale]="locale"
+        [dayStartHour]="6"
+        [dayEndHour]="22"
+        [hourSegments]="1"
+        [snapDraggedEvents]="false"
+        (eventClicked)="handleEvent('Clicked', $event.event)"
+      />
+    }
+
+
+    @if (calendarView === CalendarView.Day) {
+      <mwl-calendar-day-view
+        [viewDate]="viewDate"
+        [events]="visibleEvents"
+        [locale]="locale"
+        [dayStartHour]="6"
+        [dayEndHour]="22"
+        [hourSegments]="1"
+        (eventClicked)="handleEvent('Clicked', $event.event)"
+      />
+    }
+  </div>
+
+@if (selectedEvent) {
+  <app-event-detail />
+}

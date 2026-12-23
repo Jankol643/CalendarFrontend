@@ -1,0 +1,74 @@
+<form [formGroup]="form" class="parent">
+  <!-- Event Upload Section -->
+  <section class="section section-event-upload" aria-labelledby="event-upload-heading">
+    <h2 id="event-upload-heading">Event Upload (Required)</h2>
+    <mat-tab-group animationDuration="0ms">
+      <mat-tab label="Upload CSV">
+<app-csvinput
+  #eventCsv
+  [uploadType]="'event'"
+  [adjustToCurrentDate]="adjustToCurrentDate"
+/>
+      </mat-tab>
+      <mat-tab label="Enter Text">
+        <div class="tab-content">
+          <app-line-numbered-textarea
+            label="Paste event CSV or configuration"
+            formControlName="eventText"
+            [invalid]="form.controls.eventText.invalid && form.controls.eventText.touched"
+            errorMessage="Event text is required."
+          />
+          <button type="button" (click)="triggerUploadText('event')">
+            Upload Event Text
+          </button>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </section>
+
+  <!-- Task Upload Section -->
+  <section class="section section-task-upload" aria-labelledby="task-upload-heading">
+    <h2 id="task-upload-heading">Task Upload (Required)</h2>
+    <mat-tab-group animationDuration="0ms">
+      <mat-tab label="Upload CSV">
+<app-csvinput
+  #taskCsv
+  [uploadType]="'task'"
+  [adjustToCurrentDate]="adjustToCurrentDate"
+/>
+      </mat-tab>
+      <mat-tab label="Enter Text">
+        <div class="tab-content">
+          <app-line-numbered-textarea
+            label="Paste task CSV or configuration"
+            formControlName="taskText"
+            [invalid]="form.controls.taskText.invalid && form.controls.taskText.touched"
+            errorMessage="Task text is required."
+          />
+          <button type="button" (click)="triggerUploadText('task')">
+            Upload Task Text
+          </button>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </section>
+
+  <!-- Settings Row (Spans both columns cleanly) -->
+<!-- Inside Settings Bar -->
+<div class="settings-bar">
+  <mat-slide-toggle formControlName="adjustToCurrentDate">
+    Adjust dates to current date
+  </mat-slide-toggle>
+  @if (hasUploadId()) {
+    <span class="disabled-hint">(Disabled during active upload)</span>
+  }
+</div>
+
+  <!-- Result Section -->
+  <section class="section section-result" aria-labelledby="result-heading">
+    <h2 id="result-heading">Result</h2>
+    <button type="button" id="startSchedulingBtn" (click)="startScheduling()">
+      Start Scheduling
+    </button>
+  </section>
+</form>

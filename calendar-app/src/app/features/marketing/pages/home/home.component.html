@@ -1,0 +1,189 @@
+<div class="home-container">
+    <!-- Hero Section -->
+    <section class="hero-section on-dark" aria-labelledby="hero-heading">
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1 id="hero-heading" class="hero-title">Smarter planen, nicht härter arbeiten</h1>
+                <p class="hero-subtitle">
+                    Der intelligente Kalender, der deine Aufgaben automatisch um bestehende Termine herum plant.
+                    Gewinne wertvolle Zeit zurück und steigere deine Produktivität.
+                </p>
+                <div class="hero-buttons">
+                    <button type="button" class="btn btn-primary" (click)="startFreeTrial()">
+                        14 Tage Pro kostenlos testen
+                    </button>
+                    <button type="button" class="btn btn-secondary" (click)="scrollToFeatures()">
+                        Funktionen entdecken
+                    </button>
+                </div>
+                <p class="trial-note">Keine Kreditkarte erforderlich • Danach dauerhaft im kostenlosen Basis-Plan weiternutzen</p>
+            </div>
+
+            <div class="hero-image">
+                <div class="calendar-preview" role="region" aria-label="Beispielhafte Tagesansicht mit automatisch geplanten Aufgaben">
+                    <div class="calendar-header">
+                        <span>Heutiger Zeitplan</span>
+                        <div class="calendar-actions" aria-hidden="true">
+                            <span class="calendar-dot dot-green"></span>
+                            <span class="calendar-dot dot-blue"></span>
+                            <span class="calendar-dot dot-orange"></span>
+                        </div>
+                    </div>
+                    <ul class="calendar-grid">
+                        <li class="time-slot meeting">
+                            <span class="slot-badge">Termin</span>
+                            <strong class="slot-title">Team-Meeting</strong>
+                            <span class="slot-time">09:00 – 10:00 Uhr</span>
+                        </li>
+                        <li class="time-slot task">
+                            <span class="slot-badge">Auto-Aufgabe</span>
+                            <strong class="slot-title">Fokuszeit (Deep Work)</strong>
+                            <span class="slot-time">10:00 – 12:00 Uhr</span>
+                        </li>
+                        <li class="time-slot meeting">
+                            <span class="slot-badge">Termin</span>
+                            <strong class="slot-title">Kundengespräch</strong>
+                            <span class="slot-time">13:00 – 14:00 Uhr</span>
+                        </li>
+                        <li class="time-slot task">
+                            <span class="slot-badge">Auto-Aufgabe</span>
+                            <strong class="slot-title">Projekt-Review</strong>
+                            <span class="slot-time">14:30 – 16:00 Uhr</span>
+                        </li>
+                        <li class="time-slot task">
+                            <span class="slot-badge">Auto-Aufgabe</span>
+                            <strong class="slot-title">E-Mails bearbeiten</strong>
+                            <span class="slot-time">16:00 – 16:30 Uhr</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Benefits Section -->
+    <section class="benefits-section section-padding" aria-labelledby="benefits-heading">
+        <div class="section-header">
+            <h2 id="benefits-heading">Steigere deine Produktivität nachhaltig</h2>
+            <p>Intelligente Zeitplanung, die dir den Rücken freihält und Komplexität reduziert</p>
+        </div>
+        <div class="cards-grid">
+            @for (benefit of benefits; track benefit.title) {
+                <article class="card info-card">
+                    <div class="icon-box soft" aria-hidden="true">
+                        <span class="material-icons">{{ benefit.icon }}</span>
+                    </div>
+                    <h3>{{ benefit.title }}</h3>
+                    <p>{{ benefit.description }}</p>
+                </article>
+            }
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features-section section-padding" tabindex="-1" aria-labelledby="features-heading">
+        <div class="section-header">
+            <h2 id="features-heading">Leistungsstarke Funktionen für deinen Alltag</h2>
+            <p>Alles, was du brauchst, um deinen Kalender souverän zu meistern</p>
+        </div>
+        <div class="cards-grid">
+            @for (feature of features; track feature.title) {
+                <article class="card info-card surface-alt">
+                    <div class="icon-box gradient" aria-hidden="true">
+                        <span class="material-icons">{{ feature.icon }}</span>
+                    </div>
+                    <h3>{{ feature.title }}</h3>
+                    <p>{{ feature.description }}</p>
+                </article>
+            }
+        </div>
+    </section>
+
+    <!-- Pricing Preview Section -->
+    <section class="pricing-preview-section section-padding" aria-labelledby="pricing-preview-heading">
+        <div class="section-header">
+            <h2 id="pricing-preview-heading">Transparente Preise für jeden Bedarf</h2>
+            <p>Starte dauerhaft kostenlos oder teste alle Pro-Funktionen 14 Tage unverbindlich</p>
+        </div>
+        <div class="pricing-preview-grid">
+            @for (plan of pricingHighlights; track plan.id) {
+                <article class="card pricing-card" [class.highlighted]="plan.highlighted">
+                    @if (plan.badge) {
+                        <span class="plan-badge">{{ plan.badge }}</span>
+                    }
+                    <h3>{{ plan.name }}</h3>
+                    <p class="plan-price">
+                        <strong>{{ plan.priceLabel }}</strong>
+                        @if (plan.billingNote) {
+                            <span>{{ plan.billingNote }}</span>
+                        }
+                    </p>
+                    <p class="plan-description">{{ plan.description }}</p>
+                    <a [routerLink]="['/pricing']"
+                       class="btn btn-block"
+                       [class.btn-brand]="plan.highlighted"
+                       [class.btn-outline]="!plan.highlighted">
+                        {{ plan.ctaText }}
+                    </a>
+                </article>
+            }
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section class="testimonials-section section-padding" aria-labelledby="testimonials-heading">
+        <div class="section-header">
+            <h2 id="testimonials-heading">Geschätzt von Profis und Teams</h2>
+            <p>Erfahre, wie unsere Nutzer ihren Arbeitsalltag optimieren</p>
+        </div>
+        <div class="cards-grid">
+            @for (testimonial of testimonials; track testimonial.name) {
+                <article class="card testimonial-card">
+                    <blockquote class="testimonial-content">
+                        <p>„{{ testimonial.content }}“</p>
+                    </blockquote>
+                    <div class="testimonial-author">
+                        <div class="author-avatar" aria-hidden="true">{{ testimonial.avatar }}</div>
+                        <div class="author-info">
+                            <h3>{{ testimonial.name }}</h3>
+                            <p>{{ testimonial.role }} • {{ testimonial.company }}</p>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section section-padding on-dark" aria-labelledby="cta-heading">
+        <div class="cta-content">
+            <h2 id="cta-heading">Bereit, deine Zeitplanung zu transformieren?</h2>
+            <p>Schließe dich tausenden Nutzern an, die ihre Aufgaben automatisch und stressfrei organisieren</p>
+            <ul class="cta-features">
+                <li class="cta-feature">
+                    <span class="material-icons" aria-hidden="true">check_circle</span>
+                    <span>14 Tage Pro kostenlos testen</span>
+                </li>
+                <li class="cta-feature">
+                    <span class="material-icons" aria-hidden="true">check_circle</span>
+                    <span>Keine Kreditkarte erforderlich</span>
+                </li>
+                <li class="cta-feature">
+                    <span class="material-icons" aria-hidden="true">check_circle</span>
+                    <span>Dauerhafter Gratis-Plan verfügbar</span>
+                </li>
+            </ul>
+            <div class="cta-actions">
+                <button type="button" class="btn btn-primary btn-large" (click)="startFreeTrial()">
+                    Jetzt kostenlos starten
+                </button>
+                <a routerLink="/pricing" class="btn btn-secondary btn-large">
+                    Alle Preise &amp; Pläne ansehen
+                </a>
+            </div>
+            <p class="cta-note">
+                Basis-Plan: 0 € dauerhaft • Pro: ab 7 €/Monat (jährlich) oder 9 €/Monat • Team: ab 15 €/Monat pro Person
+            </p>
+        </div>
+    </section>
+</div>

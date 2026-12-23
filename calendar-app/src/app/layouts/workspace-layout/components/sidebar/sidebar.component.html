@@ -1,0 +1,63 @@
+<div class="sidebar-header">
+  <button mat-raised-button color="primary" class="create-event-btn" (click)="openEventForm()">
+    <mat-icon>add</mat-icon>
+    <span>Add Event</span>
+  </button>
+</div>
+
+<nav class="sidebar-nav">
+  <a routerLink="/tasks" class="nav-link">
+    <mat-icon>task_alt</mat-icon>
+    <span>Go to Tasks</span>
+  </a>
+</nav>
+
+<div class="my-calendars">
+  <div class="calendars-header" (click)="toggleCalendars()">
+    <div class="header-left">
+      <mat-icon class="chevron-icon">
+        {{ showCalendars ? 'expand_less' : 'expand_more' }}
+      </mat-icon>
+      <h2 class="toggle-header">My Calendars</h2>
+    </div>
+
+    <button
+      mat-icon-button
+      type="button"
+      class="add-calendar-btn"
+      (click)="openCalendarForm(); $event.stopPropagation()"
+      aria-label="Add new calendar"
+      title="Add new calendar"
+    >
+      <mat-icon>add</mat-icon>
+    </button>
+  </div>
+
+  <div *ngIf="showCalendars" class="calendar-list">
+    <div *ngFor="let calendar of calendars" class="calendar-item">
+      <mat-checkbox
+        [checked]="calendar.visible"
+        (change)="toggleCalendarVisibility(calendar)"
+        [style.--mdc-checkbox-selected-icon-color]="calendar.color || '#039be5'"
+        [style.--mdc-checkbox-selected-hover-icon-color]="calendar.color || '#039be5'"
+        [style.--mdc-checkbox-selected-focus-icon-color]="calendar.color || '#039be5'"
+        [style.--mdc-checkbox-selected-pressed-icon-color]="calendar.color || '#039be5'"
+        [style.--mdc-checkbox-unselected-icon-color]="calendar.color || '#039be5'"
+        [style.--mdc-checkbox-unselected-hover-icon-color]="calendar.color || '#039be5'"
+      >
+        <span class="calendar-name">{{ calendar.name || calendar.title }}</span>
+      </mat-checkbox>
+    </div>
+
+    <p *ngIf="calendars.length === 0" class="empty-hint">
+      No calendars yet. Click + to create one.
+    </p>
+  </div>
+</div>
+
+<div class="sidebar-footer">
+  <button mat-stroked-button color="primary" class="import-btn" (click)="importFromCSV()">
+    <mat-icon>upload_file</mat-icon>
+    <span>Import from CSV</span>
+  </button>
+</div>
